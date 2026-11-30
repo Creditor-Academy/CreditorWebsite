@@ -312,6 +312,14 @@ export default function WebclassSection() {
     setWidgetOpen(true);
   }, [resetFormState]);
 
+  // Pillar chips look clickable (Clarity dead clicks on /webinar), so they open the
+  // registration form with that course already selected.
+  const handleWidgetOpenWithCourse = useCallback((courseId: string) => {
+    resetFormState();
+    setSelectedCourseId(courseId);
+    setWidgetOpen(true);
+  }, [resetFormState]);
+
   const handleWidgetClose = useCallback(() => {
     setWidgetOpen(false);
     resetFormState();
@@ -493,12 +501,12 @@ export default function WebclassSection() {
           </div>
 
           {/* H1 Eyebrow */}
-<h1 className="wc-eyebrow">
+<p className="wc-eyebrow">
   <span className="bg-red-500 text-white px-2 py-2 md:mb-4 rounded-md font-bold">
     FREE
   </span>{" "}
   <span className="wc-eyebrow">WEBCLASS</span>
-</h1>
+</p>
           {/* H2 Headline */}
           <h1 className="wc-headline">
             Learn 3 core pillars of<br />
@@ -509,6 +517,7 @@ export default function WebclassSection() {
           <div className="wc-pillars">
             {[
               {
+                id: "become-private",
                 title: "Become Private",
                 icon: (
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -517,6 +526,7 @@ export default function WebclassSection() {
                 ),
               },
               {
+                id: "operate-private",
                 title: "Operate Private",
                 icon: (
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -526,6 +536,7 @@ export default function WebclassSection() {
                 ),
               },
               {
+                id: "financial-freedom",
                 title: "Financial Freedom",
                 icon: (
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -534,10 +545,16 @@ export default function WebclassSection() {
                 ),
               },
             ].map((pillar) => (
-              <div key={pillar.title} className="wc-pillar-item">
+              <button
+                type="button"
+                key={pillar.title}
+                className="wc-pillar-item"
+                onClick={() => handleWidgetOpenWithCourse(pillar.id)}
+                aria-label={`Register for the free webclass: ${pillar.title}`}
+              >
                 <span className="wc-pillar-icon">{pillar.icon}</span>
                 <span className="wc-pillar-title">{pillar.title}</span>
-              </div>
+              </button>
             ))}
           </div>
 
@@ -744,7 +761,8 @@ export default function WebclassSection() {
                       type="button"
                       onClick={handleNextStep}
                       className="btn btn-primary form-submit"
-                      disabled={!selectedCourseId}
+                      aria-disabled={!selectedCourseId}
+                      style={!selectedCourseId ? { opacity: 0.6 } : undefined}
                     >
                       Continue
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -1103,6 +1121,19 @@ export default function WebclassSection() {
 
         .wc-pillar-item:hover {
           background: rgba(255,255,255,0.16);
+        }
+
+        button.wc-pillar-item {
+          width: 100%;
+          text-align: left;
+          color: inherit;
+          font: inherit;
+          cursor: pointer;
+        }
+
+        button.wc-pillar-item:focus-visible {
+          outline: 2px solid rgba(245,166,35,0.9);
+          outline-offset: 2px;
         }
 
         .wc-pillar-icon {
