@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
 import { API_CONFIG } from "@/config/api";
+import { noStoreJson, requireWebxReportKey } from "@/lib/webxReportAuth";
 
 const WEBX_ROUTES = {
   MERGED_REPORT: "/zoom/webinar/merged-report",
@@ -110,6 +110,9 @@ async function fetchRecordingData(): Promise<MergedReportRecord[]> {
 }
 
 export async function GET(request: Request) {
+  const denied = requireWebxReportKey(request);
+  if (denied) return denied;
+
   try {
     const url = new URL(request.url);
     const webinarId = url.searchParams.get("webinarId");
@@ -129,7 +132,7 @@ export async function GET(request: Request) {
       ? mergedData.filter((record) => record.webinar_id === webinarId) 
       : mergedData;
 
-    return NextResponse.json({
+    return noStoreJson({
       success: true,
       count: filtered.length,
       data: filtered,
@@ -137,11 +140,7 @@ export async function GET(request: Request) {
   } catch (error: unknown) {
     console.error("Merged report API error:", error);
     const message = error instanceof Error ? error.message : "Unexpected error while fetching merged report.";
-    
-    // FIXED: Changed undefined jsonResponse to native NextResponse.json
-    return NextResponse.json(
-      { success: false, count: 0, data: [], error: message },
-      { status: 500 }
-    );
+
+    return noStoreJson({ success: false, count: 0, data: [], error: message }, 500);
   }
 }

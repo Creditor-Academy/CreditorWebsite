@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+
+const REPORT_KEY_STORAGE = "webx-report-key";
 
 const TOPIC_FILTER_OPTIONS = [
   { value: "all", label: "All topics", matches: [] as string[] },
@@ -193,6 +195,7 @@ const buildAttendanceSummary = (registrations: Registrant[]) => {
 };
 
 export default function WebinarRegistrationPage() {
+  const [reportKey, setReportKey] = useState("");
   const [allRegistrations, setAllRegistrations] = useState<Registrant[]>([]);
   const [allRegsLoading, setAllRegsLoading] = useState(false);
   const [allRegsError, setAllRegsError] = useState<string | null>(null);
@@ -202,6 +205,11 @@ export default function WebinarRegistrationPage() {
   const [endDateFilter, setEndDateFilter] = useState<string>("");
   const [startTimeFilter, setStartTimeFilter] = useState<string>("");
   const [endTimeFilter, setEndTimeFilter] = useState<string>("");
+
+  useEffect(() => {
+    const stored = sessionStorage.getItem(REPORT_KEY_STORAGE);
+    if (stored) setReportKey(stored);
+  }, []);
 
   const filteredAllRegs = useMemo(() => {
     const selected = TOPIC_FILTER_OPTIONS.find((opt) => opt.value === topicFilter);
@@ -301,12 +309,18 @@ export default function WebinarRegistrationPage() {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
+          ...(reportKey ? { "x-report-key": reportKey } : {}),
         },
+        cache: "no-store",
         signal: controller.signal,
       });
       const result = (await response.json()) as { success: boolean; error?: string; data?: Registrant[] };
-      if (!result.success) {
-        setAllRegsError(result.error || "Failed to fetch registrations");
+      if (response.status === 401 || !result.success) {
+        setAllRegsError(
+          response.status === 401
+            ? result.error || "Unauthorized"
+            : result.error || "Failed to fetch registrations"
+        );
         setAllRegistrations([]);
       } else {
         setAllRegistrations(Array.isArray(result.data) ? result.data : []);
@@ -334,6 +348,28 @@ export default function WebinarRegistrationPage() {
           <p className="text-lg text-gray-600 dark:text-gray-300">
             View participant details for each webinar session
           </p>
+          <div className="mt-6 mx-auto max-w-md text-left">
+            <label htmlFor="webx-report-key" className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">
+              Staff report key
+            </label>
+            <input
+              id="webx-report-key"
+              type="password"
+              name="webx-report-key"
+              autoComplete="off"
+              value={reportKey}
+              onChange={(e) => {
+                const value = e.target.value;
+                setReportKey(value);
+                sessionStorage.setItem(REPORT_KEY_STORAGE, value);
+              }}
+              placeholder="Enter the report access key"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-blue-200 dark:border-blue-700 bg-white dark:bg-[#1F2A2E] text-gray-900 dark:text-white"
+            />
+            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              Kept in this browser tab only, and sent as the report request header.
+            </p>
+          </div>
           <div className="mt-4 flex justify-center">
             <button
               onClick={fetchAllRegistrations}
@@ -344,7 +380,14 @@ export default function WebinarRegistrationPage() {
             </button>
           </div>
           {allRegsError && (
-            <p className="mt-2 text-sm text-red-600 dark:text-red-400">{allRegsError}</p>
+            <div
+              role="alert"
+              className="mt-4 mx-auto max-w-md rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300"
+            >
+              {allRegsError === "Unauthorized"
+                ? "Unauthorized. The report key is missing or does not match, so registrations stay locked."
+                : allRegsError}
+            </div>
           )}
         </div>
 

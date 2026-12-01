@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
 import { API_CONFIG } from "@/config/api";
+import { noStoreJson, requireWebxReportKey } from "@/lib/webxReportAuth";
 
 const WEBX_ROUTES = {
   PARTICIPANTS: "/zoom/participants",
@@ -47,13 +47,16 @@ const fetchJson = async <T>(url: string, init?: RequestInit): Promise<{ ok: bool
 };
 
 export async function GET(request: Request) {
+  const denied = requireWebxReportKey(request);
+  if (denied) return denied;
+
   try {
     // Accept webinar_id (snake) or webinarId (camel) from query
     const url = new URL(request.url);
     const webinarId = url.searchParams.get("webinar_id") || url.searchParams.get("webinarId");
 
     if (!webinarId) {
-      return NextResponse.json({ success: false, error: "Missing webinar_id" }, { status: 400 });
+      return noStoreJson({ success: false, error: "Missing webinar_id" }, 400);
     }
 
     const webxParticipantsUrl = withBaseUrl(WEBX_ROUTES.PARTICIPANTS);
@@ -96,12 +99,12 @@ export async function GET(request: Request) {
 
     if (!participantsResult.ok) {
       console.error("[WEBX] Participants backend error:", participantsResult.status, participantsResult.data);
-      return NextResponse.json(
+      return noStoreJson(
         {
           success: false,
           error: (participantsResult.data as { message?: string })?.message || "Failed to fetch webinar participants.",
         },
-        { status: participantsResult.status || 500 }
+        participantsResult.status || 500
       );
     }
 
@@ -122,14 +125,11 @@ export async function GET(request: Request) {
       }
     }
 
-    return NextResponse.json({ success: true, data: participantsData });
+    return noStoreJson({ success: true, data: participantsData });
   } catch (error: unknown) {
     console.error("WebX participants API error:", error);
     const errorMessage = error instanceof Error ? error.message : "Unexpected server error while fetching participants.";
-    return NextResponse.json(
-      { success: false, error: errorMessage },
-      { status: 500 }
-    );
+    return noStoreJson({ success: false, error: errorMessage }, 500);
   }
 }
 

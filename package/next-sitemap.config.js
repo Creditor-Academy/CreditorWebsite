@@ -12,6 +12,7 @@ module.exports = {
     '/signin',
     '/signup',
     '/forgot-password',
+    '/webinar-registration',
   ],
   additionalPaths: async (config) => {
     const result = [];
@@ -38,7 +39,7 @@ module.exports = {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin/', '/api/'],
+        disallow: ['/admin/', '/api/', '/webinar-registration'],
       },
     ],
     additionalSitemaps: [],

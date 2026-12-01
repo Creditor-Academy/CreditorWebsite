@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { noStoreJson, requireWebxReportKey } from "@/lib/webxReportAuth";
 import { S3Client, PutObjectCommand, ListObjectsV2Command, GetObjectCommand } from "@aws-sdk/client-s3";
 import { sendTeamNotificationEmail } from "@/lib/emailService";
 
@@ -125,8 +126,11 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// GET: Fetch all recording registrations
+// GET: Fetch all recording registrations (staff report; POST registration stays public)
 export async function GET(req: NextRequest) {
+  const denied = requireWebxReportKey(req);
+  if (denied) return denied;
+
   try {
     const registrations: RecordingRegistration[] = [];
 
@@ -162,13 +166,13 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    return NextResponse.json({
+    return noStoreJson({
       success: true,
       data: registrations,
     });
   } catch (err: any) {
     console.error("Error fetching recording registrations:", err);
-    return NextResponse.json({ error: String(err?.message || err) }, { status: 500 });
+    return noStoreJson({ error: String(err?.message || err) }, 500);
   }
 }
 

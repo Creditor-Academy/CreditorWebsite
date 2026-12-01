@@ -693,10 +693,10 @@ const PAGE_SEO: Record<string, PageSeoEntry> = {
     keywords: ["free webinar", "become and operate private", "creditor academy webinar", "private-arrangement topics webinar", "creditor academy"],
   },
   "/webinar-registration": {
-    title: "Free Webinar Registration | Creditor Academy",
+    title: "Webinar Registrations (Staff) | Creditor Academy",
     description:
-      "Reserve your seat for the free Creditor Academy webinar on business trusts, asset protection and private wealth strategies.",
-    keywords: ["webinar registration", "free webinar", "creditor academy webinar", "asset protection webinar", "creditor academy"],
+      "Internal staff view of webinar registration records for Creditor Academy.",
+    keywords: ["webinar registrations", "staff", "creditor academy"],
   },
   "/workshop": {
     title: "Workshop | New Dates Coming Soon | Creditor Academy",
