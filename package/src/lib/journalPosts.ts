@@ -198,6 +198,220 @@ export const JOURNAL_POSTS: JournalPost[] = [
     ],
   },
   {
+    id: 59,
+
+    slug: "credit-agreement-key-terms-explained",
+
+    title: "Credit Agreements Explained: Key Terms to Understand Before You Sign",
+
+    description:
+      "APR, fees, repayment terms, default, guarantees and early repayment: a plain-English guide to reading a credit agreement before you sign. Educational only.",
+
+    metaTitle: "Credit Agreements Explained: Key Terms Before You Sign",
+
+    metaDescription:
+      "APR, fees, repayment terms, default, guarantees and early repayment: a plain-English guide to reading a credit agreement before you sign. Educational only.",
+
+    keywords:
+      "credit agreement explained, credit agreement terms, how to read a loan agreement, what is a credit agreement, personal guarantee meaning, apr meaning",
+
+    category: "Financial Literacy",
+
+    date: "December 15, 2026",
+
+    readTime: "6 min",
+
+    image: "/images/blogs/credit-agreement-key-terms-explained.webp",
+
+    featured: false,
+
+    content: [
+      "A credit agreement is the contract behind a loan, a credit card, a line of credit or a \"buy now, pay later\" plan. It sets out what you borrow, what it costs and what happens if things go wrong. Most people skim it. This guide explains the terms worth reading slowly.",
+
+      "*Educational content only. This is not legal, tax or financial advice. Credit agreement rules differ between the United States, the UK and Canada and change over time. If you are unsure about an agreement, ask a qualified professional before you sign.*",
+
+      "## What a credit agreement is",
+
+      "It is a legally binding contract between a lender and a borrower. It normally covers:",
+
+      "- How much you can borrow (the credit limit or loan amount)\n- The cost of borrowing (interest and fees)\n- How and when you repay\n- Your rights, and the lender's rights, if payments are missed\n- How the agreement can be changed or ended",
+
+      "Lenders in many countries must give you key information before you sign. Use that time.",
+
+      "## The terms that matter most",
+
+      "### Interest rate and APR",
+
+      "The **interest rate** is the cost of borrowing the money. The **APR** (annual percentage rate) usually combines interest with certain fees, so it gives a fuller picture of the yearly cost. When comparing offers, compare APRs on the same basis, and check whether the rate is **fixed** (stays the same) or **variable** (can change).",
+
+      "### Fees",
+
+      "Look for arrangement or origination fees, annual fees, late-payment fees, returned-payment fees and fees for paying early. Add them up. A lower rate with high fees can cost more overall.",
+
+      "### Repayment terms",
+
+      "How much is due, how often, and for how long. For revolving credit like a card, check the minimum payment and how it is calculated. Paying only the minimum usually means paying more interest over time.",
+
+      "### Total amount payable",
+
+      "Many agreements show the total you will repay if you follow the schedule. This is often the clearest number in the whole document.",
+
+      "### Security and collateral",
+
+      "A **secured** agreement is backed by an asset, such as a vehicle, equipment or property, which the lender may be able to claim if you don't repay. **Unsecured** credit has no specific asset attached but may cost more.",
+
+      "### Personal guarantee",
+
+      "Common in small business lending. If you sign a personal guarantee, you agree to repay the business's debt personally if the business can't. Read exactly what it covers and whether it is limited or unlimited.",
+
+      "### Default and missed payments",
+
+      "What counts as default, how quickly it is triggered, what charges apply and what the lender can do next. Some agreements let the lender demand the full balance after a default.",
+
+      "### Early repayment",
+
+      "Can you pay off early or overpay? Is there a charge for doing so? This matters if you expect your cash flow to improve.",
+
+      "### Changes to the agreement",
+
+      "Check whether the lender can change rates, fees or limits, and how much notice they must give.",
+
+      "### Cancellation or cooling-off period",
+
+      "Some agreements give you a short period after signing when you can withdraw. Whether one applies, and how long it lasts, depends on the product and your country.",
+
+      "## A before-you-sign checklist",
+
+      "- I know the APR and whether it is fixed or variable\n- I've added up every fee\n- I know the total amount payable\n- I know whether it is secured, and on what\n- I understand any personal guarantee\n- I know what happens if I miss a payment\n- I know whether I can repay early, and the cost\n- I know how the lender can change the terms\n- I have a copy of the agreement to keep",
+
+      "## Business owners: read twice",
+
+      "For a business, a credit agreement affects cash flow as well as cost. Map the repayments against your expected income, and read [Business Credit vs. Cash Flow](https://creditoracademy.com/Blogs/business-credit-vs-cash-flow) and [How Business Credit Works](https://creditoracademy.com/Blogs/how-business-credit-works) for the wider picture.",
+
+      "## Learn it properly",
+
+      "Creditor Academy's [Financial Freedom path](https://creditoracademy.com/financial-freedom) teaches personal and business credit as live lessons or recorded lectures. Not sure where to start? [Contact our team](https://creditoracademy.com/contact-us).",
+
+      "## FAQ",
+
+      "**What is a credit agreement?** A legally binding contract that sets out how much you borrow, what it costs, how you repay and what happens if you don't.",
+
+      "**What is the difference between APR and interest rate?** The interest rate is the cost of the borrowed money. APR usually adds certain fees to show a fuller yearly cost.",
+
+      "**What does a personal guarantee mean?** You agree to repay a business debt yourself if the business can't.",
+
+      "**Can I cancel a credit agreement after signing?** Some agreements include a short cooling-off period. It depends on the product and the rules where you live, so check the agreement itself.",
+
+      "**Is this legal advice?** No. It is general education. Ask a qualified professional about a specific agreement.",
+    ],
+  },
+  {
+    id: 58,
+
+    slug: "credit-repair-for-business-owners-before-you-start",
+
+    title: "Credit Repair for Business Owners: What to Know Before You Start",
+
+    description:
+      "How personal credit affects a business owner, how to read your reports, how to dispute errors yourself and which red flags to avoid. Educational guide.",
+
+    metaTitle: "Credit Repair for Business Owners: A Plain-English Guide",
+
+    metaDescription:
+      "How personal credit affects a business owner, how to read your reports, how to dispute errors yourself and which red flags to avoid. Educational guide.",
+
+    keywords:
+      "credit repair for business owners, credit repair for entrepreneurs, credit repair for new business owners, dispute credit report errors, personal credit and business credit",
+
+    category: "Personal Credit",
+
+    date: "December 8, 2026",
+
+    readTime: "6 min",
+
+    image: "/images/blogs/credit-repair-for-business-owners-before-you-start.webp",
+
+    featured: false,
+
+    content: [
+      "When you run a business, your personal credit doesn't stay personal. Lenders, landlords and some suppliers may look at the owner's personal credit history, especially while the business is new. This guide explains how that works, what \"credit repair\" really involves and how to approach it carefully.",
+
+      "*Educational content only. This is not legal, tax or financial advice. Credit rules and consumer protections differ between the United States, the UK and Canada and change over time, so speak to a qualified professional about your own situation.*",
+
+      "## Why personal credit matters to a business owner",
+
+      "A new business usually has little or no credit history of its own. So when you apply for a business account, a lease or financing, the provider may ask for a personal guarantee or check your personal credit. A weak or inaccurate personal file can mean higher costs or a \"no\", even when the business itself is sound.",
+
+      "Over time, a business can build its own credit profile, separate from yours. Read [Personal vs. Business Credit: Key Differences](https://creditoracademy.com/Blogs/personal-vs-business-credit-differences) for how the two files differ.",
+
+      "## What \"credit repair\" actually means",
+
+      "Credit repair is a broad label. In practice it covers two different things:",
+
+      "1. **Correcting errors.** If your report shows something that is wrong (an account that isn't yours, a payment marked late that was on time, a debt listed twice), you generally have the right to dispute it with the credit reporting agency and the company that supplied the information.",
+
+      "2. **Improving accurate history over time.** Accurate negative information can't simply be removed. What changes it is time and new, positive behaviour: paying on time, keeping balances manageable and avoiding unnecessary new applications.",
+
+      "Anyone who says they can remove accurate, current negative information is a red flag (see below).",
+
+      "## Step 1: Get your reports",
+
+      "Start with your own credit reports from the main credit reporting agencies in your country. In the US, UK and Canada, consumers can check their reports for free through official channels. Use the official government-listed routes, not look-alike sites.",
+
+      "Check that your name, addresses and identity details are correct before you look at accounts.",
+
+      "## Step 2: Read every account line",
+
+      "For each account, check:",
+
+      "- Is this account mine?\n- Is the balance and credit limit right?\n- Are the payment dates and any late marks correct?\n- Is a closed or paid account shown as closed or paid?\n- Does the same debt appear more than once?",
+
+      "Make a simple list: account, what's wrong, and what evidence you have (statements, letters, receipts).",
+
+      "## Step 3: Dispute errors yourself",
+
+      "You don't need to pay anyone to dispute an error. Most agencies accept disputes online or by post. For each dispute:",
+
+      "- Explain clearly what is wrong and what it should say\n- Attach copies (never originals) of your evidence\n- Keep a record of what you sent and when\n- Follow up if you don't hear back in the time the agency gives",
+
+      "If the company that reported the information agrees it's wrong, it should be corrected. If not, ask what your next options are under your country's rules.",
+
+      "## Step 4: Build positive history",
+
+      "While disputes are handled, focus on what you control:",
+
+      "- Set up automatic payments or reminders so nothing is missed\n- Keep card balances well within their limits\n- Avoid applying for lots of new credit in a short time\n- Keep business and personal spending separate, so one doesn't drag down the other",
+
+      "## Step 5: Start building business credit separately",
+
+      "As your business grows, give it its own identity: a separate bank account, accurate business registration details and suppliers or accounts that can report payment history for the business. That reduces how much your personal file carries the business over time. See [How to Build Business Credit From Scratch](https://creditoracademy.com/Blogs/how-to-build-business-credit-from-scratch) and the [Business Credit Readiness Checklist](https://creditoracademy.com/Blogs/business-credit-readiness-checklist).",
+
+      "## Red flags in \"credit repair\" offers",
+
+      "Be careful with any person or company that:",
+
+      "- Promises to remove accurate negative information\n- Guarantees a specific score or approval\n- Asks for large fees before doing any work\n- Tells you not to contact the credit reporting agencies yourself\n- Suggests creating a \"new\" credit identity",
+
+      "These are warning signs. Consumer protection agencies in the US, UK and Canada publish guidance on avoiding credit repair scams.",
+
+      "## Learn it properly",
+
+      "If you want a structured way to learn personal and business credit, Creditor Academy's [Financial Freedom path](https://creditoracademy.com/financial-freedom) covers these topics in live lessons or recorded lectures. You can also read [Personal Credit Repair vs. Business Credit Building](https://creditoracademy.com/Blogs/personal-credit-repair-vs-business-credit-building) next. Questions about which course fits you? [Contact our team](https://creditoracademy.com/contact-us).",
+
+      "## FAQ",
+
+      "**Can I repair my credit myself?** Yes. Checking your reports, disputing errors and building positive payment history are all things you can do yourself, usually at no cost.",
+
+      "**Can accurate negative information be removed?** Generally, no. Accurate information usually stays on your report for a period set by your country's rules. Its effect tends to fade as you add positive history.",
+
+      "**Does my personal credit affect my business?** Often, yes, especially for a new business, because lenders and suppliers may check the owner's personal credit or ask for a personal guarantee.",
+
+      "**How long does credit repair take?** Disputes are usually handled within set timeframes. Building positive history takes longer and depends on your situation.",
+
+      "**Is this financial or legal advice?** No. It is general education. Speak to a qualified professional about your own circumstances.",
+    ],
+  },
+  {
     id: 55,
 
     slug: "financial-literacy-course-online-for-adults",
