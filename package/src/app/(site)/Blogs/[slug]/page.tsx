@@ -33,6 +33,22 @@ function jsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
+/** FAQ blocks are `**Question?** Answer` lines after a `## FAQ` heading, same as the journal posts. */
+function faqItemsFromContent(content: string[]): { question: string; answer: string }[] {
+  const start = content.findIndex((block) => block.trim() === "## FAQ");
+  if (start < 0) return [];
+
+  const items: { question: string; answer: string }[] = [];
+  for (const block of content.slice(start + 1)) {
+    const trimmed = block.trim();
+    if (trimmed.startsWith("## ")) break;
+    const match = trimmed.match(/^\*\*(.+?\?)\*\*\s+(.+)$/);
+    if (!match) continue;
+    items.push({ question: match[1].trim(), answer: match[2].trim() });
+  }
+  return items;
+}
+
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
@@ -139,10 +155,30 @@ export default async function JournalPostPage({ params }: PageProps) {
     ],
   };
 
+  const faqItems = faqItemsFromContent(post.content);
+  const faqLd =
+    faqItems.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqItems.map((item) => ({
+            "@type": "Question",
+            name: item.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: item.answer,
+            },
+          })),
+        }
+      : null;
+
   return (
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbLd) }} />
+      {faqLd ? (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqLd) }} />
+      ) : null}
       <BlogDetail post={post} />
     </main>
   );
