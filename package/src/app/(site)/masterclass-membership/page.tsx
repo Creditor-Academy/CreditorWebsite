@@ -4,6 +4,9 @@ import { Herobanner } from "@/app/components/shared/hero-banner";
 import CTA from "@/app/components/shared/cta";
 import { Metadata } from "next";
 import { pageMetadata } from "@/lib/pageSeo";
+import PageFaq from "@/app/components/shared/page-faq";
+import RelatedLinks from "@/app/components/shared/related-links";
+import { MEMBERSHIP_FAQ, MEMBERSHIP_RELATED_LINKS } from "@/lib/conversionContent";
 
 // Eagerly load only the hero — everything else is below the fold
 const Preview = dynamic(() => import("@/app/components/masterclass/preview"), {
@@ -39,6 +42,8 @@ export default function Page() {
             <Suspense fallback={<div className="min-h-[400px]" />}>
                 <Works />
             </Suspense>
+            <PageFaq id="membership-faq" heading="Membership Questions" items={MEMBERSHIP_FAQ} />
+            <RelatedLinks heading="Explore Before You Join" links={MEMBERSHIP_RELATED_LINKS} />
             <CTA />
         </main>
     );
