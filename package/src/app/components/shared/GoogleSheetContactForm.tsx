@@ -1,25 +1,42 @@
 "use client";
 
 import { useState, useId } from "react";
-import { User, Mail, Phone, MessageSquare, Send, CheckCircle2, AlertCircle, Loader2, HelpCircle } from "lucide-react";
+import {
+  User,
+  Mail,
+  Phone,
+  MessageSquare,
+  Send,
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
+  Calendar,
+  ExternalLink,
+} from "lucide-react";
+import {
+  COUNSELOR_BOOKING_LINKS,
+  INQUIRY_PURPOSE_OPTIONS,
+  InquiryPurpose,
+} from "@/config/bookingLinks";
 
 interface GoogleSheetContactFormProps {
   theme?: "light" | "dark" | "auto";
   compact?: boolean;
+  defaultPurpose?: InquiryPurpose;
   onSuccess?: () => void;
   className?: string;
 }
 
-const PURPOSE_OPTIONS = [
-  { value: "Query", label: "Query" },
-  { value: "Issue", label: "Issue" },
-  { value: "Service", label: "Service" },
-  { value: "Others", label: "Others" },
+const PREFERRED_CONTACT_OPTIONS = [
+  { value: "Email", label: "Email" },
+  { value: "Phone Call", label: "Phone Call" },
+  { value: "Text / SMS", label: "Text / SMS" },
 ];
 
 export default function GoogleSheetContactForm({
   theme = "auto",
   compact = false,
+  defaultPurpose = "General Query",
   onSuccess,
   className = "",
 }: GoogleSheetContactFormProps) {
@@ -28,12 +45,21 @@ export default function GoogleSheetContactForm({
     name: "",
     email: "",
     phone: "",
-    purpose: "Query",
+    purpose: defaultPurpose,
+    preferredContact: "Email",
+    counselorId: COUNSELOR_BOOKING_LINKS[0].id,
     message: "",
   });
 
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string>("");
+  const [bookedCounselorUrl, setBookedCounselorUrl] = useState<string | null>(null);
+
+  const selectedCounselor =
+    COUNSELOR_BOOKING_LINKS.find((c) => c.id === formData.counselorId) ||
+    COUNSELOR_BOOKING_LINKS[0];
+
+  const isMeetingPurpose = formData.purpose === "Meeting Request (Book a Call)";
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -49,11 +75,10 @@ export default function GoogleSheetContactForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Client-side validations
     const trimmedName = formData.name.trim();
     const trimmedEmail = formData.email.trim();
     const trimmedPhone = formData.phone.trim();
-    const trimmedPurpose = formData.purpose.trim() || "Query";
+    const trimmedPurpose = formData.purpose.trim() || "General Query";
     const trimmedMessage = formData.message.trim();
 
     if (!trimmedName) {
@@ -78,60 +103,65 @@ export default function GoogleSheetContactForm({
       return;
     }
 
-    const DEFAULT_SCRIPT_URL =
-      "https://script.google.com/macros/s/AKfycbxO1I4ogNMh65vannxkrA3e1YzxAU4L7ivLzdgjgZ7XB3J9qHH5G4Vhl_ycBoXA36vVaw/exec";
-
-    const rawScriptUrl =
-      process.env.NEXT_PUBLIC_CONTACT_SCRIPT_URL ||
-      process.env.VITE_CONTACT_SCRIPT_URL ||
-      "";
-
-    const scriptUrl =
-      !rawScriptUrl || rawScriptUrl.includes("DEPLOYMENT_ID")
-        ? DEFAULT_SCRIPT_URL
-        : rawScriptUrl;
-
-    if (!scriptUrl) {
-      setStatus("error");
-      setErrorMessage(
-        "Google Sheets script URL is not configured. Please set NEXT_PUBLIC_CONTACT_SCRIPT_URL in .env.local."
-      );
-      return;
-    }
-
     setStatus("submitting");
     setErrorMessage("");
 
-    try {
-      const params = new URLSearchParams();
-      params.append("name", trimmedName);
-      params.append("email", trimmedEmail);
-      params.append("phone", trimmedPhone);
-      params.append("purpose", trimmedPurpose);
-      params.append("message", trimmedMessage);
+    // Open the selected advisor's calendar synchronously inside the click handler
+    // so Chrome's popup blocker never blocks it after the async fetch.
+    const calendarUrlToOpen = isMeetingPurpose ? selectedCounselor?.url : null;
+    if (calendarUrlToOpen) {
+      setBookedCounselorUrl(calendarUrlToOpen);
+      window.open(calendarUrlToOpen, "_blank", "noopener,noreferrer");
+    } else {
+      setBookedCounselorUrl(null);
+    }
 
-      await fetch(scriptUrl, {
+    try {
+      const response = await fetch("/api/contact-inquiry", {
         method: "POST",
-        mode: "no-cors",
         headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
+          "Content-Type": "application/json",
         },
-        body: params.toString(),
+        body: JSON.stringify({
+          name: trimmedName,
+          email: trimmedEmail,
+          phone: trimmedPhone,
+          purpose: trimmedPurpose,
+          preferredContact: formData.preferredContact,
+          counselor: isMeetingPurpose ? selectedCounselor.name : "",
+          message: trimmedMessage,
+        }),
       });
 
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Failed to submit inquiry.");
+      }
+
       setStatus("success");
-      setFormData({ name: "", email: "", phone: "", purpose: "Query", message: "" });
+      setFormData({
+        name: "",
+        email: "",
+        phone: "",
+        purpose: defaultPurpose,
+        preferredContact: "Email",
+        counselorId: COUNSELOR_BOOKING_LINKS[0].id,
+        message: "",
+      });
       if (onSuccess) {
         onSuccess();
       }
     } catch (err) {
       console.error("Form submission error:", err);
       setStatus("error");
-      setErrorMessage("Failed to send message. Please check your connection and try again.");
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : "Failed to send message. Please check your connection and try again."
+      );
     }
   };
 
-  // Styling based on theme
   const isDark = theme === "dark";
   const isLight = theme === "light";
 
@@ -142,7 +172,7 @@ export default function GoogleSheetContactForm({
     : "text-slate-700 dark:text-slate-300 font-semibold";
 
   const inputClass = isDark
-    ? "w-full bg-white/5 border border-white/10 text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+    ? "w-full bg-white/5 border border-white/15 text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
     : isLight
     ? "w-full bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
     : "w-full bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:bg-white dark:focus:bg-white/10 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20";
@@ -150,42 +180,66 @@ export default function GoogleSheetContactForm({
   return (
     <div className={`w-full ${className}`}>
       {status === "success" ? (
-        <div className={`p-8 rounded-2xl text-center flex flex-col items-center justify-center animate-in fade-in duration-300 ${
-          isDark ? "bg-white/5 border border-white/10 text-white" : "bg-emerald-50/70 border border-emerald-200 text-slate-900"
-        }`}>
-          <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center mb-4 ring-8 ring-emerald-500/10">
-            <CheckCircle2 size={36} />
+        <div
+          className={`p-6 rounded-2xl text-center flex flex-col items-center justify-center ${
+            isDark
+              ? "bg-white/5 border border-white/10 text-white"
+              : "bg-emerald-50/70 border border-emerald-200 text-slate-900"
+          }`}
+        >
+          <div className="w-12 h-12 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center mb-3">
+            <CheckCircle2 size={28} />
           </div>
-          <h3 className="text-xl font-bold mb-2">Message Sent Successfully!</h3>
-          <p className={`text-sm max-w-sm mb-6 leading-relaxed ${isDark ? "text-slate-300" : "text-slate-600"}`}>
-            Thank you for reaching out. Your details have been recorded, and our team will get back to you shortly.
+          <h3 className="text-lg font-bold mb-1.5">
+            {bookedCounselorUrl ? "Saved & Calendar Opened!" : "Request Submitted!"}
+          </h3>
+          <p
+            className={`text-xs max-w-xs mb-4 leading-relaxed ${
+              isDark ? "text-slate-300" : "text-slate-600"
+            }`}
+          >
+            {bookedCounselorUrl
+              ? "Please pick your time slot in the calendar tab that just opened."
+              : "We recorded your request and sent a copy to your email."}
           </p>
+
+          {bookedCounselorUrl && (
+            <a
+              href={bookedCounselorUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mb-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 transition-colors"
+            >
+              <Calendar size={14} />
+              <span>Open Calendar Again</span>
+              <ExternalLink size={12} />
+            </a>
+          )}
+
           <button
             type="button"
             onClick={() => setStatus("idle")}
-            className="px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md shadow-blue-600/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="text-xs font-medium text-slate-400 hover:text-white underline cursor-pointer"
           >
-            Send Another Message
+            Send another request
           </button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className={`flex flex-col ${compact ? "gap-3" : "gap-4"}`}>
+        <form onSubmit={handleSubmit} className={`flex flex-col ${compact ? "gap-3.5" : "gap-4"}`}>
           {status === "error" && errorMessage && (
-            <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs flex items-center gap-2.5 animate-in fade-in duration-200">
-              <AlertCircle size={16} className="shrink-0" />
+            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2">
+              <AlertCircle size={15} className="shrink-0" />
               <span>{errorMessage}</span>
             </div>
           )}
 
-          {/* Full Name Field */}
+          {/* Full Name */}
           <div>
-            <label htmlFor={`${formId}-name`} className={`block text-xs uppercase tracking-wider mb-1.5 ${labelClass}`}>
-              Full Name <span className="text-blue-500">*</span>
+            <label htmlFor={`${formId}-name`} className={`block text-xs mb-1 ${labelClass}`}>
+              Full Name <span className="text-red-400">*</span>
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                <User size={16} />
-              </div>
+              <User size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
               <input
                 id={`${formId}-name`}
                 type="text"
@@ -193,23 +247,20 @@ export default function GoogleSheetContactForm({
                 required
                 value={formData.name}
                 onChange={handleChange}
-                placeholder="Your Full Name"
+                placeholder="Your full name"
                 className={`pl-10 pr-3.5 py-2.5 rounded-xl text-sm transition-all ${inputClass}`}
               />
             </div>
           </div>
 
-          {/* Email & Phone Grid */}
+          {/* Email & Phone */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Email Field */}
             <div>
-              <label htmlFor={`${formId}-email`} className={`block text-xs uppercase tracking-wider mb-1.5 ${labelClass}`}>
-                Email <span className="text-blue-500">*</span>
+              <label htmlFor={`${formId}-email`} className={`block text-xs mb-1 ${labelClass}`}>
+                Email <span className="text-red-400">*</span>
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                  <Mail size={16} />
-                </div>
+                <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 <input
                   id={`${formId}-email`}
                   type="email"
@@ -217,21 +268,18 @@ export default function GoogleSheetContactForm({
                   required
                   value={formData.email}
                   onChange={handleChange}
-                  placeholder="name@example.com"
+                  placeholder="you@example.com"
                   className={`pl-10 pr-3.5 py-2.5 rounded-xl text-sm transition-all ${inputClass}`}
                 />
               </div>
             </div>
 
-            {/* Phone Field */}
             <div>
-              <label htmlFor={`${formId}-phone`} className={`block text-xs uppercase tracking-wider mb-1.5 ${labelClass}`}>
-                Phone <span className="text-blue-500">*</span>
+              <label htmlFor={`${formId}-phone`} className={`block text-xs mb-1 ${labelClass}`}>
+                Phone <span className="text-red-400">*</span>
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                  <Phone size={16} />
-                </div>
+                <Phone size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 <input
                   id={`${formId}-phone`}
                   type="tel"
@@ -246,23 +294,20 @@ export default function GoogleSheetContactForm({
             </div>
           </div>
 
-          {/* Purpose Dropdown Field */}
-          <div>
-            <label htmlFor={`${formId}-purpose`} className={`block text-xs uppercase tracking-wider mb-1.5 ${labelClass}`}>
-              Purpose <span className="text-blue-500">*</span>
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                <HelpCircle size={16} />
-              </div>
+          {/* Topic & Preferred Contact */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor={`${formId}-purpose`} className={`block text-xs mb-1 ${labelClass}`}>
+                Topic
+              </label>
               <select
                 id={`${formId}-purpose`}
                 name="purpose"
                 value={formData.purpose}
                 onChange={handleChange}
-                className={`pl-10 pr-8 py-2.5 rounded-xl text-sm transition-all appearance-none cursor-pointer ${inputClass}`}
+                className={`px-3.5 py-2.5 rounded-xl text-sm transition-all cursor-pointer ${inputClass}`}
               >
-                {PURPOSE_OPTIONS.map((opt) => (
+                {INQUIRY_PURPOSE_OPTIONS.map((opt) => (
                   <option
                     key={opt.value}
                     value={opt.value}
@@ -272,54 +317,107 @@ export default function GoogleSheetContactForm({
                   </option>
                 ))}
               </select>
-              <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
+            </div>
+
+            <div>
+              <label htmlFor={`${formId}-preferredContact`} className={`block text-xs mb-1 ${labelClass}`}>
+                Reply Via
+              </label>
+              <select
+                id={`${formId}-preferredContact`}
+                name="preferredContact"
+                value={formData.preferredContact}
+                onChange={handleChange}
+                className={`px-3.5 py-2.5 rounded-xl text-sm transition-all cursor-pointer ${inputClass}`}
+              >
+                {PREFERRED_CONTACT_OPTIONS.map((opt) => (
+                  <option
+                    key={opt.value}
+                    value={opt.value}
+                    className={isDark ? "bg-neutral-900 text-white" : "bg-white text-slate-900"}
+                  >
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
-          {/* Message Field */}
+          {/* Clean Counselor Pills (Only when Booking a Meeting) */}
+          {isMeetingPurpose && (
+            <div>
+              <span className={`block text-xs mb-1.5 ${labelClass}`}>
+                Choose Advisor
+              </span>
+              <div className="grid grid-cols-3 gap-2">
+                {COUNSELOR_BOOKING_LINKS.map((counselor) => {
+                  const isSelected = formData.counselorId === counselor.id;
+                  return (
+                    <button
+                      key={counselor.id}
+                      type="button"
+                      onClick={() =>
+                        setFormData((prev) => ({ ...prev, counselorId: counselor.id }))
+                      }
+                      className={`py-2 px-3 rounded-xl border text-center text-xs font-semibold transition-all cursor-pointer ${
+                        isSelected
+                          ? "bg-emerald-600 border-emerald-400 text-white shadow-sm"
+                          : isDark
+                          ? "bg-white/5 border-white/15 text-slate-200 hover:bg-white/10"
+                          : "bg-white border-slate-200 text-slate-800 hover:border-blue-400"
+                      }`}
+                    >
+                      {counselor.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Optional Message */}
           <div>
-            <label htmlFor={`${formId}-message`} className={`block text-xs uppercase tracking-wider mb-1.5 ${labelClass}`}>
-              Message
+            <label htmlFor={`${formId}-message`} className={`block text-xs mb-1 ${labelClass}`}>
+              Message <span className="opacity-50 font-normal">(optional)</span>
             </label>
             <div className="relative">
-              <div className="absolute top-3 left-3.5 pointer-events-none text-slate-400">
-                <MessageSquare size={16} />
-              </div>
+              <MessageSquare size={15} className="absolute left-3.5 top-3 text-slate-400 pointer-events-none" />
               <textarea
                 id={`${formId}-message`}
                 name="message"
-                rows={compact ? 3 : 4}
+                rows={2}
                 value={formData.message}
                 onChange={handleChange}
-                placeholder="How can we help you?"
+                placeholder="How can we help?"
                 className={`pl-10 pr-3.5 py-2.5 rounded-xl text-sm resize-none transition-all ${inputClass}`}
               />
             </div>
           </div>
 
-          <p className={`text-[11px] leading-relaxed ${isDark ? "text-slate-400" : "text-slate-500"}`}>
-            Submission date & time are recorded automatically.
-          </p>
-
-          {/* Submit Button */}
+          {/* Submit CTA */}
           <button
             type="submit"
             disabled={status === "submitting"}
-            className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md shadow-blue-600/25 hover:shadow-lg hover:shadow-blue-600/35 active:scale-[0.99] transition-all disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+            className={`w-full flex items-center justify-center gap-2 py-3 px-5 rounded-xl font-bold text-sm text-white shadow-md active:scale-[0.99] transition-all disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer ${
+              isMeetingPurpose
+                ? "bg-gradient-to-r from-[#b91c1c] to-[#dc2626] hover:from-[#dc2626] hover:to-[#b91c1c] border border-amber-300/40"
+                : "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+            }`}
           >
             {status === "submitting" ? (
               <>
                 <Loader2 size={16} className="animate-spin" />
-                <span>Sending Message...</span>
+                <span>{isMeetingPurpose ? "Opening Calendar..." : "Submitting..."}</span>
+              </>
+            ) : isMeetingPurpose ? (
+              <>
+                <Calendar size={16} />
+                <span>Book with {selectedCounselor.name} &rarr;</span>
               </>
             ) : (
               <>
                 <Send size={16} />
-                <span>Submit Message</span>
+                <span>Submit Request</span>
               </>
             )}
           </button>

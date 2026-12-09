@@ -416,3 +416,140 @@ export async function sendTeamNotificationEmail(data: TeamNotificationData): Pro
   }
 }
 
+export interface ContactInquiryEmailData {
+  name: string;
+  email: string;
+  phone: string;
+  purpose: string;
+  preferredContact?: string;
+  counselor?: string;
+  message?: string;
+  assignedTeam: string;
+  bookingLinks: Array<{ name: string; role: string; url: string }>;
+}
+
+function getRoutingRecipients(purpose: string, counselor?: string): string[] {
+  const rupaliEmail = process.env.RUPALI_EMAIL || "rupali@creditoracademy.com";
+  const counselorEmailMap: Record<string, string | undefined> = {
+    brittney: process.env.BRITTNEY_EMAIL || "brittney@creditoracademy.com",
+    angiza: process.env.ANGIZA_EMAIL || "angiza@creditoracademy.com",
+    rupali: rupaliEmail,
+  };
+  const ebookTeam = (process.env.EBOOK_TEAM_EMAILS || "farah@lmsathena.com")
+    .split(",")
+    .map((e) => e.trim())
+    .filter(Boolean);
+  const billingTeam = (process.env.BILLING_TEAM_EMAILS || rupaliEmail)
+    .split(",")
+    .map((e) => e.trim())
+    .filter(Boolean);
+  const supportTeam = (process.env.SUPPORT_TEAM_EMAILS || "farah@lmsathena.com")
+    .split(",")
+    .map((e) => e.trim())
+    .filter(Boolean);
+
+  const recipients = new Set<string>();
+  const normalizedCounselor = counselor?.trim().toLowerCase();
+
+  if (purpose.includes("Meeting")) {
+    if (normalizedCounselor && counselorEmailMap[normalizedCounselor]) {
+      recipients.add(counselorEmailMap[normalizedCounselor]!);
+    } else {
+      recipients.add(rupaliEmail);
+    }
+  } else if (purpose === "eBook / Free Trial Request") {
+    ebookTeam.forEach((e) => recipients.add(e));
+  } else if (purpose === "Payment / Billing / Receipt") {
+    billingTeam.forEach((e) => recipients.add(e));
+  } else {
+    supportTeam.forEach((e) => recipients.add(e));
+  }
+
+  return Array.from(recipients);
+}
+
+/**
+ * Send customer copy email and team routing notification for website contact inquiries.
+ */
+export async function sendContactInquiryEmails(
+  data: ContactInquiryEmailData
+): Promise<void> {
+  const fromEmail = process.env.EMAIL_FROM || process.env.SMTP_USER || process.env.EMAIL_USER;
+  if (!fromEmail || !process.env.SMTP_HOST || !process.env.SMTP_PORT) {
+    console.warn("[EMAIL] SMTP not configured; skipping contact inquiry emails.");
+    return;
+  }
+
+  const transporter = getEmailTransporter();
+  const teamRecipients = getRoutingRecipients(data.purpose, data.counselor);
+
+  const bookingLinksHtml = data.bookingLinks
+    .map(
+      (b) =>
+        `<li style="margin: 6px 0;"><strong>${b.name}</strong> (${b.role}): <a href="${b.url}" style="color: #2563eb;">Book a Slot</a></li>`
+    )
+    .join("");
+
+  const loginHelpHtml =
+    data.purpose === "Login / Password Issue"
+      ? `<div style="margin: 16px 0; padding: 14px; background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 6px;">
+           <p style="margin: 0 0 6px; font-weight: 600; color: #1e3a8a;">Quick Login Help — Forgot Your Password?</p>
+           <p style="margin: 0; font-size: 13px; color: #334155;">Visit the Creditor Academy login page, click <strong>"Forgot your password?"</strong>, enter your registered email address, and check your inbox/spam folder for the reset link.</p>
+         </div>`
+      : "";
+
+  const customerHtml = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1e293b;">
+      <h2 style="margin: 0 0 12px; color: #0f172a;">We Received Your Request, ${data.name}!</h2>
+      <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: #475569;">
+        Thank you for contacting Creditor Academy. Here is a copy of your submitted details:
+      </p>
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 14px;">
+        <tr><td style="padding: 8px 0; color: #64748b; width: 140px;">Inquiry Type</td><td style="padding: 8px 0; font-weight: 600;">${data.purpose}</td></tr>
+        <tr><td style="padding: 8px 0; color: #64748b;">Preferred Contact</td><td style="padding: 8px 0;">${data.preferredContact || "Email"}</td></tr>
+        <tr><td style="padding: 8px 0; color: #64748b;">Phone</td><td style="padding: 8px 0;">${data.phone}</td></tr>
+        ${data.message ? `<tr><td style="padding: 8px 0; color: #64748b;">Message</td><td style="padding: 8px 0;">${data.message}</td></tr>` : ""}
+      </table>
+      ${loginHelpHtml}
+      <div style="margin: 16px 0; padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+        <p style="margin: 0 0 8px; font-weight: 600; color: #0f172a;">Want to schedule a live call with a counselor?</p>
+        <ul style="margin: 0; padding-left: 18px; font-size: 13px; color: #334155;">${bookingLinksHtml}</ul>
+      </div>
+      <p style="margin: 16px 0 0; font-size: 12px; color: #94a3b8;">Creditor Academy Team</p>
+    </div>
+  `;
+
+  const teamHtml = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1e293b;">
+      <h2 style="margin: 0 0 12px; color: #0f172a;">New Website Inquiry — ${data.purpose}</h2>
+      <p style="margin: 0 0 12px; font-size: 13px; color: #475569;">Assigned Team: <strong>${data.assignedTeam}</strong></p>
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+        <tr><td style="padding: 6px 0; color: #64748b; width: 140px;">Name</td><td style="padding: 6px 0;"><strong>${data.name}</strong></td></tr>
+        <tr><td style="padding: 6px 0; color: #64748b;">Email</td><td style="padding: 6px 0;">${data.email}</td></tr>
+        <tr><td style="padding: 6px 0; color: #64748b;">Phone</td><td style="padding: 6px 0;">${data.phone}</td></tr>
+        <tr><td style="padding: 6px 0; color: #64748b;">Category</td><td style="padding: 6px 0;">${data.purpose}</td></tr>
+        <tr><td style="padding: 6px 0; color: #64748b;">Preferred Contact</td><td style="padding: 6px 0;">${data.preferredContact || "Email"}</td></tr>
+        ${data.counselor ? `<tr><td style="padding: 6px 0; color: #64748b;">Selected Counselor</td><td style="padding: 6px 0;">${data.counselor}</td></tr>` : ""}
+        <tr><td style="padding: 6px 0; color: #64748b;">Message</td><td style="padding: 6px 0;">${data.message || "N/A"}</td></tr>
+      </table>
+    </div>
+  `;
+
+  await Promise.allSettled([
+    transporter.sendMail({
+      from: `"Creditor Academy" <${fromEmail}>`,
+      to: data.email,
+      subject: `We received your Creditor Academy request (${data.purpose})`,
+      html: customerHtml,
+    }),
+    transporter.sendMail({
+      from: `"Creditor Academy" <${fromEmail}>`,
+      to: teamRecipients.join(", "),
+      replyTo: data.email,
+      subject: `[Website Inquiry] ${data.purpose} — ${data.name}`,
+      html: teamHtml,
+    }),
+  ]);
+}
+
+
