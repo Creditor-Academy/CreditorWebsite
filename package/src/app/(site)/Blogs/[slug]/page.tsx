@@ -33,6 +33,46 @@ function jsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
+const FAQ_SCHEMA_SLUGS = new Set([
+  "private-business-vs-traditional-business",
+  "business-trust-explained",
+]);
+
+/** Pulls the visible FAQ heading/answer pairs so FAQPage JSON-LD matches the page text. */
+function extractVisibleFaq(content: string[]): { question: string; answer: string }[] {
+  const start = content.findIndex((block) => block.trim() === "## Frequently Asked Questions");
+  if (start === -1) return [];
+
+  const faqs: { question: string; answer: string }[] = [];
+  let index = start + 1;
+
+  while (index < content.length) {
+    const block = content[index].trim();
+    if (block.startsWith("## ")) break;
+
+    if (block.startsWith("### ")) {
+      const question = block.slice(4).trim();
+      const parts: string[] = [];
+      index += 1;
+      while (index < content.length) {
+        const next = content[index].trim();
+        if (next.startsWith("### ") || next.startsWith("## ")) break;
+        const isNote = next.startsWith("*") && next.endsWith("*") && !next.startsWith("**");
+        if (next && !isNote) parts.push(next);
+        index += 1;
+      }
+      if (question && parts.length > 0) {
+        faqs.push({ question, answer: parts.join(" ") });
+      }
+      continue;
+    }
+
+    index += 1;
+  }
+
+  return faqs;
+}
+
 /** FAQ blocks are `**Question?** Answer` lines after a `## FAQ` heading, same as the journal posts. */
 function faqItemsFromContent(content: string[]): { question: string; answer: string }[] {
   const start = content.findIndex((block) => block.trim() === "## FAQ");
@@ -106,10 +146,11 @@ export default async function JournalPostPage({ params }: PageProps) {
   const pageUrl = `${siteUrl}/Blogs/${post.slug}`;
   const imageUrl = post.image.startsWith("http") ? post.image : `${siteUrl}${post.image}`;
   const published = journalDateToIso(post.date);
+  const includeFaqSchema = FAQ_SCHEMA_SLUGS.has(post.slug);
 
   const articleLd = {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": includeFaqSchema ? ["Article", "BlogPosting"] : "Article",
     headline: post.title,
     description: post.description,
     image: imageUrl,
@@ -155,18 +196,23 @@ export default async function JournalPostPage({ params }: PageProps) {
     ],
   };
 
-  const faqItems = faqItemsFromContent(post.content);
+  // Both FAQ formats are supported: `### Question` headings under "## Frequently Asked Questions"
+  // (journal rewrites) and `**Question?** Answer` lines under "## FAQ".
+  const faqEntries = [
+    ...(includeFaqSchema ? extractVisibleFaq(post.content) : []),
+    ...faqItemsFromContent(post.content),
+  ];
   const faqLd =
-    faqItems.length > 0
+    faqEntries.length > 0
       ? {
           "@context": "https://schema.org",
           "@type": "FAQPage",
-          mainEntity: faqItems.map((item) => ({
+          mainEntity: faqEntries.map((entry) => ({
             "@type": "Question",
-            name: item.question,
+            name: entry.question,
             acceptedAnswer: {
               "@type": "Answer",
-              text: item.answer,
+              text: entry.answer,
             },
           })),
         }
