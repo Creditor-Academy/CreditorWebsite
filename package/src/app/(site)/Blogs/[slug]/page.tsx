@@ -73,6 +73,22 @@ function extractVisibleFaq(content: string[]): { question: string; answer: strin
   return faqs;
 }
 
+/** FAQ blocks are `**Question?** Answer` lines after a `## FAQ` heading, same as the journal posts. */
+function faqItemsFromContent(content: string[]): { question: string; answer: string }[] {
+  const start = content.findIndex((block) => block.trim() === "## FAQ");
+  if (start < 0) return [];
+
+  const items: { question: string; answer: string }[] = [];
+  for (const block of content.slice(start + 1)) {
+    const trimmed = block.trim();
+    if (trimmed.startsWith("## ")) break;
+    const match = trimmed.match(/^\*\*(.+?\?)\*\*\s+(.+)$/);
+    if (!match) continue;
+    items.push({ question: match[1].trim(), answer: match[2].trim() });
+  }
+  return items;
+}
+
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
@@ -180,7 +196,12 @@ export default async function JournalPostPage({ params }: PageProps) {
     ],
   };
 
-  const faqEntries = includeFaqSchema ? extractVisibleFaq(post.content) : [];
+  // Both FAQ formats are supported: `### Question` headings under "## Frequently Asked Questions"
+  // (journal rewrites) and `**Question?** Answer` lines under "## FAQ".
+  const faqEntries = [
+    ...(includeFaqSchema ? extractVisibleFaq(post.content) : []),
+    ...faqItemsFromContent(post.content),
+  ];
   const faqLd =
     faqEntries.length > 0
       ? {
