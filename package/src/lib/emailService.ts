@@ -1,6 +1,25 @@
 import nodemailer from "nodemailer";
 
 /**
+ * Escape HTML special characters before interpolating user-controlled values into HTML emails.
+ */
+export function escapeHtml(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
+ * Strip CR/LF characters from email headers/subjects to prevent header injection.
+ */
+export function sanitizeEmailHeader(value: unknown): string {
+  return String(value ?? "").replace(/[\r\n]+/g, " ").trim();
+}
+
+/**
  * Email service for sending notifications to team members
  */
 
@@ -141,6 +160,12 @@ function generateTeamNotificationEmail(data: TeamNotificationData): string {
   const isPreRecorded = sessionType === "pre-recorded" || (sessionType !== "live" && !meetingLink);
   const formattedSessionDate = formatDateToPST(sessionDate);
 
+  const safeName = escapeHtml(attendeeName);
+  const safeEmail = escapeHtml(attendeeEmail);
+  const safePhone = attendeePhone ? escapeHtml(attendeePhone) : "";
+  const safeSessionDate = formattedSessionDate ? escapeHtml(formattedSessionDate) : "";
+  const safeMeetingLink = meetingLink ? escapeHtml(meetingLink) : "";
+
   return `
     <!DOCTYPE html>
     <html>
@@ -159,44 +184,44 @@ function generateTeamNotificationEmail(data: TeamNotificationData): string {
         <table style="width: 100%; border-collapse: collapse;">
           <tr>
             <td style="padding: 8px 0; font-weight: bold; color: #555; width: 150px;">Name:</td>
-            <td style="padding: 8px 0; color: #333;">${attendeeName}</td>
+            <td style="padding: 8px 0; color: #333;">${safeName}</td>
           </tr>
           <tr>
             <td style="padding: 8px 0; font-weight: bold; color: #555;">Email:</td>
-            <td style="padding: 8px 0; color: #333;">${attendeeEmail}</td>
+            <td style="padding: 8px 0; color: #333;">${safeEmail}</td>
           </tr>
-          ${attendeePhone ? `
+          ${safePhone ? `
           <tr>
             <td style="padding: 8px 0; font-weight: bold; color: #555;">Phone:</td>
-            <td style="padding: 8px 0; color: #333;">${attendeePhone}</td>
+            <td style="padding: 8px 0; color: #333;">${safePhone}</td>
           </tr>
           ` : ""}
           <tr>
             <td style="padding: 8px 0; font-weight: bold; color: #555;">Session Type:</td>
             <td style="padding: 8px 0; color: #333;">${isPreRecorded ? "Pre-Recorded Session" : "Live Webinar Session"}</td>
           </tr>
-          ${formattedSessionDate ? `
+          ${safeSessionDate ? `
           <tr>
             <td style="padding: 8px 0; font-weight: bold; color: #555;">Session Date:</td>
-            <td style="padding: 8px 0; color: #333;">${formattedSessionDate}</td>
+            <td style="padding: 8px 0; color: #333;">${safeSessionDate}</td>
           </tr>
           ` : ""}
         </table>
       </div>
 
-      ${!isPreRecorded && meetingLink ? `
+      ${!isPreRecorded && safeMeetingLink ? `
       <div style="background: #fff; padding: 20px; border: 2px solid #026fe2; border-radius: 8px; margin-bottom: 20px;">
         <h2 style="color: #001428; margin-top: 0;">Meeting Link</h2>
         <p style="color: #666; margin-bottom: 15px;">
           Click the button below to join the webinar session and connect with the attendee:
         </p>
-        <a href="${meetingLink}" 
+        <a href="${safeMeetingLink}" 
            style="display: inline-block; background: #026fe2; color: #fff; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; margin: 10px 0;">
           Join Webinar Session
         </a>
         <p style="color: #999; font-size: 12px; margin-top: 15px;">
           Or copy this link: <br>
-          <span style="word-break: break-all; color: #666;">${meetingLink}</span>
+          <span style="word-break: break-all; color: #666;">${safeMeetingLink}</span>
         </p>
       </div>
 
@@ -340,11 +365,11 @@ export async function sendTeamNotificationEmail(data: TeamNotificationData): Pro
     const mailOptions = {
       from: `"Creditor Academy" <${fromEmail}>`,
       to: teamEmails.join(", "),
-      subject: `New ${sessionTypeLabel} Registration - ${data.attendeeName}`,
+      subject: sanitizeEmailHeader(`New ${sessionTypeLabel} Registration - ${data.attendeeName}`),
       text: textContent,
       html: htmlContent,
       // Add reply-to for better email handling
-      replyTo: data.attendeeEmail,
+      replyTo: sanitizeEmailHeader(data.attendeeEmail),
       // Gmail-specific headers
       headers: {
         "X-Priority": "1",
@@ -415,4 +440,171 @@ export async function sendTeamNotificationEmail(data: TeamNotificationData): Pro
     console.error("═══════════════════════════════════════════════════");
   }
 }
+
+export interface ContactInquiryEmailData {
+  name: string;
+  email: string;
+  phone: string;
+  purpose: string;
+  preferredContact?: string;
+  counselor?: string;
+  message?: string;
+  assignedTeam: string;
+  bookingLinks: Array<{ name: string; role: string; url: string }>;
+}
+
+function parseEmailList(raw: string | undefined): string[] {
+  return (raw || "")
+    .split(",")
+    .map((e) => e.trim())
+    .filter((e) => e.length > 0 && e.includes("@"));
+}
+
+export function getRoutingRecipients(purpose: string, counselor?: string): string[] {
+  const rupaliEmail = process.env.RUPALI_EMAIL?.trim() || "";
+  const counselorEmailMap: Record<string, string | undefined> = {
+    brittney: process.env.BRITTNEY_EMAIL?.trim(),
+    angiza: process.env.ANGIZA_EMAIL?.trim(),
+    rupali: rupaliEmail || undefined,
+  };
+  const ebookTeam = parseEmailList(process.env.EBOOK_TEAM_EMAILS);
+  const billingTeam = parseEmailList(process.env.BILLING_TEAM_EMAILS);
+  const supportTeam = parseEmailList(process.env.SUPPORT_TEAM_EMAILS);
+
+  const recipients = new Set<string>();
+  const normalizedCounselor = counselor?.trim().toLowerCase();
+
+  if (purpose.includes("Meeting")) {
+    if (normalizedCounselor && counselorEmailMap[normalizedCounselor]) {
+      recipients.add(counselorEmailMap[normalizedCounselor]!);
+    } else if (rupaliEmail) {
+      recipients.add(rupaliEmail);
+    }
+  } else if (purpose === "eBook / Free Trial Request") {
+    ebookTeam.forEach((e) => recipients.add(e));
+  } else if (purpose === "Payment / Billing / Receipt") {
+    if (billingTeam.length > 0) {
+      billingTeam.forEach((e) => recipients.add(e));
+    } else if (rupaliEmail) {
+      recipients.add(rupaliEmail);
+    }
+  } else {
+    supportTeam.forEach((e) => recipients.add(e));
+  }
+
+  return Array.from(recipients);
+}
+
+export function buildContactInquiryEmails(data: ContactInquiryEmailData) {
+  const safeName = escapeHtml(data.name);
+  const safeEmail = escapeHtml(data.email);
+  const safePhone = escapeHtml(data.phone);
+  const safePurpose = escapeHtml(data.purpose);
+  const safePreferredContact = escapeHtml(data.preferredContact || "Email");
+  const safeCounselor = data.counselor ? escapeHtml(data.counselor) : "";
+  const safeMessage = data.message ? escapeHtml(data.message) : "";
+  const safeAssignedTeam = escapeHtml(data.assignedTeam);
+
+  const bookingLinksHtml = data.bookingLinks
+    .map(
+      (b) =>
+        `<li style="margin: 6px 0;"><strong>${escapeHtml(b.name)}</strong> (${escapeHtml(b.role)}): <a href="${escapeHtml(b.url)}" style="color: #2563eb;">Book a Slot</a></li>`
+    )
+    .join("");
+
+  const loginHelpHtml =
+    data.purpose === "Login / Password Issue"
+      ? `<div style="margin: 16px 0; padding: 14px; background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 6px;">
+           <p style="margin: 0 0 6px; font-weight: 600; color: #1e3a8a;">Quick Login Help — Forgot Your Password?</p>
+           <p style="margin: 0; font-size: 13px; color: #334155;">Visit the Creditor Academy login page, click <strong>"Forgot your password?"</strong>, enter your registered email address, and check your inbox/spam folder for the reset link.</p>
+         </div>`
+      : "";
+
+  const customerHtml = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1e293b;">
+      <h2 style="margin: 0 0 12px; color: #0f172a;">We Received Your Request, ${safeName}!</h2>
+      <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: #475569;">
+        Thank you for contacting Creditor Academy. Here is a copy of your submitted details:
+      </p>
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 14px;">
+        <tr><td style="padding: 8px 0; color: #64748b; width: 140px;">Inquiry Type</td><td style="padding: 8px 0; font-weight: 600;">${safePurpose}</td></tr>
+        <tr><td style="padding: 8px 0; color: #64748b;">Preferred Contact</td><td style="padding: 8px 0;">${safePreferredContact}</td></tr>
+        <tr><td style="padding: 8px 0; color: #64748b;">Phone</td><td style="padding: 8px 0;">${safePhone}</td></tr>
+        ${safeMessage ? `<tr><td style="padding: 8px 0; color: #64748b;">Message</td><td style="padding: 8px 0;">${safeMessage}</td></tr>` : ""}
+      </table>
+      ${loginHelpHtml}
+      <div style="margin: 16px 0; padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+        <p style="margin: 0 0 8px; font-weight: 600; color: #0f172a;">Want to schedule a live call with a counselor?</p>
+        <ul style="margin: 0; padding-left: 18px; font-size: 13px; color: #334155;">${bookingLinksHtml}</ul>
+      </div>
+      <p style="margin: 16px 0 0; font-size: 12px; color: #94a3b8;">Creditor Academy Team</p>
+    </div>
+  `;
+
+  const teamHtml = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1e293b;">
+      <h2 style="margin: 0 0 12px; color: #0f172a;">New Website Inquiry — ${safePurpose}</h2>
+      <p style="margin: 0 0 12px; font-size: 13px; color: #475569;">Assigned Team: <strong>${safeAssignedTeam}</strong></p>
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+        <tr><td style="padding: 6px 0; color: #64748b; width: 140px;">Name</td><td style="padding: 6px 0;"><strong>${safeName}</strong></td></tr>
+        <tr><td style="padding: 6px 0; color: #64748b;">Email</td><td style="padding: 6px 0;">${safeEmail}</td></tr>
+        <tr><td style="padding: 6px 0; color: #64748b;">Phone</td><td style="padding: 6px 0;">${safePhone}</td></tr>
+        <tr><td style="padding: 6px 0; color: #64748b;">Category</td><td style="padding: 6px 0;">${safePurpose}</td></tr>
+        <tr><td style="padding: 6px 0; color: #64748b;">Preferred Contact</td><td style="padding: 6px 0;">${safePreferredContact}</td></tr>
+        ${safeCounselor ? `<tr><td style="padding: 6px 0; color: #64748b;">Selected Counselor</td><td style="padding: 6px 0;">${safeCounselor}</td></tr>` : ""}
+        <tr><td style="padding: 6px 0; color: #64748b;">Message</td><td style="padding: 6px 0;">${safeMessage || "N/A"}</td></tr>
+      </table>
+    </div>
+  `;
+
+  return {
+    customerSubject: sanitizeEmailHeader(`We received your Creditor Academy request (${data.purpose})`),
+    teamSubject: sanitizeEmailHeader(`[Website Inquiry] ${data.purpose} — ${data.name}`),
+    customerHtml,
+    teamHtml,
+  };
+}
+
+/**
+ * Send customer copy email and team routing notification for website contact inquiries.
+ */
+export async function sendContactInquiryEmails(
+  data: ContactInquiryEmailData
+): Promise<void> {
+  const fromEmail = process.env.EMAIL_FROM || process.env.SMTP_USER || process.env.EMAIL_USER;
+  if (!fromEmail || !process.env.SMTP_HOST || !process.env.SMTP_PORT) {
+    console.warn("[EMAIL] SMTP not configured; skipping contact inquiry emails.");
+    return;
+  }
+
+  const transporter = getEmailTransporter();
+  const teamRecipients = getRoutingRecipients(data.purpose, data.counselor);
+  const { customerSubject, teamSubject, customerHtml, teamHtml } = buildContactInquiryEmails(data);
+
+  const tasks: Array<Promise<unknown>> = [
+    transporter.sendMail({
+      from: `"Creditor Academy" <${fromEmail}>`,
+      to: sanitizeEmailHeader(data.email),
+      subject: customerSubject,
+      html: customerHtml,
+    }),
+  ];
+
+  if (teamRecipients.length > 0) {
+    tasks.push(
+      transporter.sendMail({
+        from: `"Creditor Academy" <${fromEmail}>`,
+        to: teamRecipients.join(", "),
+        replyTo: sanitizeEmailHeader(data.email),
+        subject: teamSubject,
+        html: teamHtml,
+      })
+    );
+  } else {
+    console.warn(`[EMAIL] No routing recipients configured for purpose "${data.purpose}".`);
+  }
+
+  await Promise.allSettled(tasks);
+}
+
 
