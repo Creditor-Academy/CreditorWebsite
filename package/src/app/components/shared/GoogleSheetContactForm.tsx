@@ -18,6 +18,10 @@ import {
   INQUIRY_PURPOSE_OPTIONS,
   InquiryPurpose,
 } from "@/config/bookingLinks";
+import {
+  FIELD_LIMITS,
+  validateContactInquiry,
+} from "@/lib/contactInquiryValidation";
 
 interface GoogleSheetContactFormProps {
   theme?: "light" | "dark" | "auto";
@@ -49,11 +53,13 @@ export default function GoogleSheetContactForm({
     preferredContact: "Email",
     counselorId: COUNSELOR_BOOKING_LINKS[0].id,
     message: "",
+    website: "", // Honeypot field (must stay empty for real users)
   });
 
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [bookedCounselorUrl, setBookedCounselorUrl] = useState<string | null>(null);
+  const [popupBlocked, setPopupBlocked] = useState<boolean>(false);
 
   const selectedCounselor =
     COUNSELOR_BOOKING_LINKS.find((c) => c.id === formData.counselorId) ||
@@ -75,45 +81,40 @@ export default function GoogleSheetContactForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const trimmedName = formData.name.trim();
-    const trimmedEmail = formData.email.trim();
-    const trimmedPhone = formData.phone.trim();
-    const trimmedPurpose = formData.purpose.trim() || "General Query";
-    const trimmedMessage = formData.message.trim();
+    const validation = validateContactInquiry({
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+      purpose: formData.purpose,
+      preferredContact: formData.preferredContact,
+      counselor: isMeetingPurpose ? selectedCounselor.name : "",
+      message: formData.message,
+    });
 
-    if (!trimmedName) {
+    if (!validation.ok) {
       setStatus("error");
-      setErrorMessage("Please enter your full name.");
-      return;
-    }
-    if (!trimmedEmail) {
-      setStatus("error");
-      setErrorMessage("Please enter your email address.");
-      return;
-    }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(trimmedEmail)) {
-      setStatus("error");
-      setErrorMessage("Please enter a valid email address.");
-      return;
-    }
-    if (!trimmedPhone) {
-      setStatus("error");
-      setErrorMessage("Please enter your phone number.");
+      setErrorMessage(validation.error);
       return;
     }
 
     setStatus("submitting");
     setErrorMessage("");
+    setPopupBlocked(false);
 
-    // Open the selected advisor's calendar synchronously inside the click handler
-    // so Chrome's popup blocker never blocks it after the async fetch.
+    // Reserve a blank tab synchronously during the user click so the browser
+    // does not block it after the async API call, then navigate only on success.
     const calendarUrlToOpen = isMeetingPurpose ? selectedCounselor?.url : null;
-    if (calendarUrlToOpen) {
-      setBookedCounselorUrl(calendarUrlToOpen);
-      window.open(calendarUrlToOpen, "_blank", "noopener,noreferrer");
-    } else {
-      setBookedCounselorUrl(null);
+    const reservedTab =
+      calendarUrlToOpen && typeof window !== "undefined"
+        ? window.open("", "_blank")
+        : null;
+
+    if (reservedTab) {
+      try {
+        reservedTab.opener = null;
+      } catch {
+        // Ignore cross-origin/browser restrictions on opener
+      }
     }
 
     try {
@@ -123,19 +124,28 @@ export default function GoogleSheetContactForm({
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          name: trimmedName,
-          email: trimmedEmail,
-          phone: trimmedPhone,
-          purpose: trimmedPurpose,
-          preferredContact: formData.preferredContact,
-          counselor: isMeetingPurpose ? selectedCounselor.name : "",
-          message: trimmedMessage,
+          ...validation.data,
+          website: formData.website,
         }),
       });
 
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.success) {
-        throw new Error(result.error || "Failed to submit inquiry.");
+        if (reservedTab && !reservedTab.closed) {
+          reservedTab.close();
+        }
+        throw new Error(result.error || "Failed to submit inquiry. Please try again.");
+      }
+
+      if (calendarUrlToOpen) {
+        setBookedCounselorUrl(calendarUrlToOpen);
+        if (reservedTab && !reservedTab.closed) {
+          reservedTab.location.href = calendarUrlToOpen;
+        } else {
+          setPopupBlocked(true);
+        }
+      } else {
+        setBookedCounselorUrl(null);
       }
 
       setStatus("success");
@@ -147,11 +157,15 @@ export default function GoogleSheetContactForm({
         preferredContact: "Email",
         counselorId: COUNSELOR_BOOKING_LINKS[0].id,
         message: "",
+        website: "",
       });
       if (onSuccess) {
         onSuccess();
       }
     } catch (err) {
+      if (reservedTab && !reservedTab.closed) {
+        reservedTab.close();
+      }
       console.error("Form submission error:", err);
       setStatus("error");
       setErrorMessage(
@@ -191,7 +205,11 @@ export default function GoogleSheetContactForm({
             <CheckCircle2 size={28} />
           </div>
           <h3 className="text-lg font-bold mb-1.5">
-            {bookedCounselorUrl ? "Saved & Calendar Opened!" : "Request Submitted!"}
+            {bookedCounselorUrl
+              ? popupBlocked
+                ? "Details Saved — Open Your Calendar Below"
+                : "Saved & Calendar Opened!"
+              : "Request Submitted!"}
           </h3>
           <p
             className={`text-xs max-w-xs mb-4 leading-relaxed ${
@@ -199,7 +217,9 @@ export default function GoogleSheetContactForm({
             }`}
           >
             {bookedCounselorUrl
-              ? "Please pick your time slot in the calendar tab that just opened."
+              ? popupBlocked
+                ? "Your browser blocked the automatic popup. Click the button below to choose your time slot."
+                : "Please pick your time slot in the calendar tab that just opened."
               : "We recorded your request and sent a copy to your email."}
           </p>
 
@@ -211,7 +231,7 @@ export default function GoogleSheetContactForm({
               className="mb-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 transition-colors"
             >
               <Calendar size={14} />
-              <span>Open Calendar Again</span>
+              <span>{popupBlocked ? "Open Advisor Calendar" : "Open Calendar Again"}</span>
               <ExternalLink size={12} />
             </a>
           )}
@@ -226,6 +246,29 @@ export default function GoogleSheetContactForm({
         </div>
       ) : (
         <form onSubmit={handleSubmit} className={`flex flex-col ${compact ? "gap-3.5" : "gap-4"}`}>
+          {/* Honeypot field hidden from real users */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              left: "-9999px",
+              width: "1px",
+              height: "1px",
+              overflow: "hidden",
+            }}
+          >
+            <label htmlFor={`${formId}-website`}>Website</label>
+            <input
+              id={`${formId}-website`}
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              value={formData.website}
+              onChange={handleChange}
+            />
+          </div>
+
           {status === "error" && errorMessage && (
             <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2">
               <AlertCircle size={15} className="shrink-0" />
@@ -245,6 +288,7 @@ export default function GoogleSheetContactForm({
                 type="text"
                 name="name"
                 required
+                maxLength={FIELD_LIMITS.NAME_MAX}
                 value={formData.name}
                 onChange={handleChange}
                 placeholder="Your full name"
@@ -266,6 +310,7 @@ export default function GoogleSheetContactForm({
                   type="email"
                   name="email"
                   required
+                  maxLength={FIELD_LIMITS.EMAIL_MAX}
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="you@example.com"
@@ -285,6 +330,7 @@ export default function GoogleSheetContactForm({
                   type="tel"
                   name="phone"
                   required
+                  maxLength={FIELD_LIMITS.PHONE_MAX}
                   value={formData.phone}
                   onChange={handleChange}
                   placeholder="+1 (555) 000-0000"
@@ -386,6 +432,7 @@ export default function GoogleSheetContactForm({
                 id={`${formId}-message`}
                 name="message"
                 rows={2}
+                maxLength={FIELD_LIMITS.MESSAGE_MAX}
                 value={formData.message}
                 onChange={handleChange}
                 placeholder="How can we help?"
@@ -407,7 +454,7 @@ export default function GoogleSheetContactForm({
             {status === "submitting" ? (
               <>
                 <Loader2 size={16} className="animate-spin" />
-                <span>{isMeetingPurpose ? "Opening Calendar..." : "Submitting..."}</span>
+                <span>{isMeetingPurpose ? "Saving & Opening Calendar..." : "Submitting..."}</span>
               </>
             ) : isMeetingPurpose ? (
               <>

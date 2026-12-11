@@ -5,7 +5,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import HeroContactOverlay from "./ContactOverlay";
-import { isThanksgivingThemeEnabled } from "@/lib/themeConfig";
+import {
+  isThanksgivingThemeEnabled,
+  isHolidayThemeEnabled,
+  getHolidayCalendarData,
+  HolidayCalendarData,
+} from "@/lib/themeConfig";
 import { AutumnFoliageCorner } from "@/app/components/theme/ThanksgivingDecor";
 import {
   SubtleSnowfall,
@@ -104,15 +109,18 @@ const LuxuryParticles = () => {
 // --- Main Hero Component ---
 const HeroSection = () => {
   const [showContactForm, setShowContactForm] = useState<boolean>(false);
-  const [currentDecDay, setCurrentDecDay] = useState<number | null>(null);
+  const [holidayActive, setHolidayActive] = useState<boolean>(() => isHolidayThemeEnabled());
+  const [calendarData, setCalendarData] = useState<HolidayCalendarData | null>(null);
   const thanksgiving = isThanksgivingThemeEnabled();
 
   useEffect(() => {
     const now = new Date();
-    if (now.getFullYear() === 2026 && now.getMonth() === 11 && now.getDate() <= 25) {
-      setCurrentDecDay(now.getDate());
+    const active = isHolidayThemeEnabled(now);
+    setHolidayActive(active);
+    if (active) {
+      setCalendarData(getHolidayCalendarData(now));
     } else {
-      setCurrentDecDay(null);
+      setCalendarData(null);
     }
   }, []);
 
@@ -156,9 +164,13 @@ const HeroSection = () => {
         <div className={`absolute bottom-10 right-1/4 w-[400px] h-[400px] ${thanksgiving ? "bg-[#B85C32]/20" : "bg-indigo-500/5"} blur-[150px] rounded-full pointer-events-none`} />
 
         {/* Homepage-only subtle Christmas snowfall & corner ribbon accents */}
-        <SubtleSnowfall />
-        <FestiveRibbonCorner className="hidden lg:block absolute top-14 left-0 w-52 h-40 opacity-90 z-10" />
-        <FestiveRibbonCorner className="hidden lg:block absolute top-14 right-0 w-52 h-40 opacity-90 z-10" flipX />
+        {holidayActive && (
+          <>
+            <SubtleSnowfall />
+            <FestiveRibbonCorner className="hidden lg:block absolute top-14 left-0 w-52 h-40 opacity-90 z-10" />
+            <FestiveRibbonCorner className="hidden lg:block absolute top-14 right-0 w-52 h-40 opacity-90 z-10" flipX />
+          </>
+        )}
 
         {/* Thanksgiving Golden Sunset & Foliage Edge Framing commented out
         {thanksgiving && (
@@ -309,125 +321,137 @@ const HeroSection = () => {
           </motion.div>
         </div>
 
-        {/* RIGHT SIDE: Christmas / Holiday Season "Let's Connect" Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 24, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.8, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full max-w-[440px] lg:w-[435px] shrink-0 self-center lg:self-end"
-        >
-          {/* Peeking Santa on top-right of the Holiday Card */}
-          <SantaPeekingAccent className="hidden sm:block absolute -top-12 right-5 w-20 h-18 z-20 drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)]" />
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b4729] via-[#0d5431] to-[#062917] border border-amber-300/45 ring-1 ring-amber-200/20 shadow-[0_28px_70px_rgba(0,0,0,0.6)] p-6 sm:p-7">
-            {/* Curved Fairy Lights Wire + Warm Glowing Bulbs */}
-            <svg className="pointer-events-none absolute top-0 inset-x-0 w-full h-8 opacity-80" viewBox="0 0 440 32" fill="none" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0 4 Q110 22 220 6 Q330 22 440 4" stroke="#f59e0b" strokeOpacity="0.45" strokeWidth="1.2" />
-            </svg>
-            <div className="pointer-events-none absolute top-0 inset-x-0 flex justify-around px-8 opacity-95" aria-hidden="true">
-              <span className="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_12px_#fcd34d] translate-y-2.5" />
-              <span className="w-1.5 h-1.5 rounded-full bg-red-400 shadow-[0_0_12px_#f87171] translate-y-3.5" />
-              <span className="w-2 h-2 rounded-full bg-amber-200 shadow-[0_0_14px_#fde68a] translate-y-2" />
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 shadow-[0_0_12px_#6ee7b7] translate-y-3" />
-              <span className="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_12px_#fcd34d] translate-y-2" />
-              <span className="w-1.5 h-1.5 rounded-full bg-red-400 shadow-[0_0_12px_#f87171] translate-y-3" />
-            </div>
+        {/* RIGHT SIDE: Christmas / Holiday Season "Let's Connect" Card (when holiday theme active) */}
+        {holidayActive && (
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.8, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="relative w-full max-w-[440px] lg:w-[435px] shrink-0 self-center lg:self-end"
+          >
+            {/* Peeking Santa on top-right of the Holiday Card */}
+            <SantaPeekingAccent className="hidden sm:block absolute -top-12 right-5 w-20 h-18 z-20 drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)]" />
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b4729] via-[#0d5431] to-[#062917] border border-amber-300/45 ring-1 ring-amber-200/20 shadow-[0_28px_70px_rgba(0,0,0,0.6)] p-6 sm:p-7">
+              {/* Curved Fairy Lights Wire + Warm Glowing Bulbs */}
+              <svg className="pointer-events-none absolute top-0 inset-x-0 w-full h-8 opacity-80" viewBox="0 0 440 32" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 4 Q110 22 220 6 Q330 22 440 4" stroke="#f59e0b" strokeOpacity="0.45" strokeWidth="1.2" />
+              </svg>
+              <div className="pointer-events-none absolute top-0 inset-x-0 flex justify-around px-8 opacity-95" aria-hidden="true">
+                <span className="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_12px_#fcd34d] translate-y-2.5" />
+                <span className="w-1.5 h-1.5 rounded-full bg-red-400 shadow-[0_0_12px_#f87171] translate-y-3.5" />
+                <span className="w-2 h-2 rounded-full bg-amber-200 shadow-[0_0_14px_#fde68a] translate-y-2" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 shadow-[0_0_12px_#6ee7b7] translate-y-3" />
+                <span className="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_12px_#fcd34d] translate-y-2" />
+                <span className="w-1.5 h-1.5 rounded-full bg-red-400 shadow-[0_0_12px_#f87171] translate-y-3" />
+              </div>
 
-            {/* Subtle Snowflakes & Festive Glow */}
-            <div className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full bg-amber-300/15 blur-2xl" aria-hidden="true" />
-            <div className="pointer-events-none absolute -bottom-12 -left-12 w-40 h-40 rounded-full bg-red-500/15 blur-2xl" aria-hidden="true" />
+              {/* Subtle Snowflakes & Festive Glow */}
+              <div className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full bg-amber-300/15 blur-2xl" aria-hidden="true" />
+              <div className="pointer-events-none absolute -bottom-12 -left-12 w-40 h-40 rounded-full bg-red-500/15 blur-2xl" aria-hidden="true" />
 
-            {/* Decorative Corner Ornaments (SVG) */}
-            <svg className="pointer-events-none absolute top-2 left-2 w-14 h-14 opacity-85" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-              <path d="M4 18C14 14 22 10 30 4M8 28C16 22 24 16 28 8" stroke="#34d399" strokeOpacity="0.45" strokeWidth="2.5" strokeLinecap="round" />
-              <circle cx="16" cy="24" r="6" fill="#d4af37" />
-              <circle cx="14" cy="22" r="2" fill="#fef3c7" opacity="0.75" />
-              <circle cx="24" cy="12" r="2.5" fill="#dc2626" />
-              <circle cx="28" cy="15" r="2" fill="#ef4444" />
-            </svg>
-            <svg className="pointer-events-none absolute top-2 right-2 w-14 h-14 opacity-85" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-              <path d="M60 18C50 14 42 10 34 4M56 28C48 22 40 16 36 8" stroke="#34d399" strokeOpacity="0.45" strokeWidth="2.5" strokeLinecap="round" />
-              <circle cx="48" cy="24" r="6" fill="#dc2626" />
-              <circle cx="46" cy="22" r="2" fill="#fca5a5" opacity="0.75" />
-              <circle cx="38" cy="13" r="3" fill="#d4af37" />
-            </svg>
+              {/* Decorative Corner Ornaments (SVG) */}
+              <svg className="pointer-events-none absolute top-2 left-2 w-14 h-14 opacity-85" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M4 18C14 14 22 10 30 4M8 28C16 22 24 16 28 8" stroke="#34d399" strokeOpacity="0.45" strokeWidth="2.5" strokeLinecap="round" />
+                <circle cx="16" cy="24" r="6" fill="#d4af37" />
+                <circle cx="14" cy="22" r="2" fill="#fef3c7" opacity="0.75" />
+                <circle cx="24" cy="12" r="2.5" fill="#dc2626" />
+                <circle cx="28" cy="15" r="2" fill="#ef4444" />
+              </svg>
+              <svg className="pointer-events-none absolute top-2 right-2 w-14 h-14 opacity-85" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M60 18C50 14 42 10 34 4M56 28C48 22 40 16 36 8" stroke="#34d399" strokeOpacity="0.45" strokeWidth="2.5" strokeLinecap="round" />
+                <circle cx="48" cy="24" r="6" fill="#dc2626" />
+                <circle cx="46" cy="22" r="2" fill="#fca5a5" opacity="0.75" />
+                <circle cx="38" cy="13" r="3" fill="#d4af37" />
+              </svg>
 
-            {/* Card Content Row: Heading + December Calendar */}
-            <div className="relative z-10 flex items-center justify-between gap-4 pt-4">
-              <div className="flex-1 min-w-0">
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-200/95 mb-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse" />
-                  Holiday Advisory
-                </span>
-                <h2 className="font-serif font-bold text-2xl sm:text-[26px] leading-tight text-transparent bg-clip-text bg-gradient-to-r from-[#fef3c7] via-[#fde68a] to-[#f5d061] drop-shadow-sm">
-                  Let&apos;s Connect This Holiday Season
-                </h2>
-                <p className="mt-2 text-xs text-emerald-100/85 leading-relaxed font-normal">
-                  Schedule a 1-on-1 call with our advisors or send your inquiry in seconds.
+              {/* Card Content Row: Heading + Dynamic Calendar */}
+              <div className="relative z-10 flex items-center justify-between gap-4 pt-4">
+                <div className="flex-1 min-w-0">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-200/95 mb-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse" />
+                    Holiday Advisory
+                  </span>
+                  <h2 className="font-serif font-bold text-2xl sm:text-[26px] leading-tight text-transparent bg-clip-text bg-gradient-to-r from-[#fef3c7] via-[#fde68a] to-[#f5d061] drop-shadow-sm">
+                    Let&apos;s Connect This Holiday Season
+                  </h2>
+                  <p className="mt-2 text-xs text-emerald-100/85 leading-relaxed font-normal">
+                    Schedule a 1-on-1 call with our advisors or send your inquiry in seconds.
+                  </p>
+                </div>
+
+                {/* Mini Dynamic Calendar Visual */}
+                {calendarData && (
+                  <div className="shrink-0 w-36 sm:w-40 rounded-xl overflow-hidden bg-[#fdf8ec] text-slate-800 shadow-xl border border-amber-200/90 rotate-2">
+                    <div className="bg-gradient-to-r from-[#b91c1c] to-[#991b1b] text-white text-[9px] font-bold tracking-widest uppercase text-center py-1.5">
+                      {calendarData.monthLabel}
+                    </div>
+                    <div className="px-1.5 pt-1.5 pb-0.5 grid grid-cols-7 gap-0.5 text-[7px] font-bold text-center text-red-700/80 uppercase">
+                      <span>Mo</span>
+                      <span>Tu</span>
+                      <span>We</span>
+                      <span>Th</span>
+                      <span>Fr</span>
+                      <span>Sa</span>
+                      <span>Su</span>
+                    </div>
+                    <div className="px-1.5 pb-2 grid grid-cols-7 gap-0.5 text-[8px] font-semibold text-center text-slate-700">
+                      {calendarData.leadingPrevDays.map((d, idx) => (
+                        <span key={`prev-${idx}`} className="text-slate-400">
+                          {d}
+                        </span>
+                      ))}
+                      {Array.from({ length: calendarData.daysInMonth }, (_, i) => i + 1).map((day) => (
+                        <span
+                          key={day}
+                          className={
+                            day === calendarData.specialDay
+                              ? `inline-flex items-center justify-center rounded-full bg-emerald-700 text-white font-bold shadow-xs ${
+                                  calendarData.highlightDay === calendarData.specialDay
+                                    ? "ring-2 ring-amber-300"
+                                    : ""
+                                }`
+                              : day === calendarData.highlightDay
+                              ? "inline-flex items-center justify-center rounded-sm bg-amber-300 text-slate-900 font-bold shadow-xs"
+                              : ""
+                          }
+                        >
+                          {day}
+                        </span>
+                      ))}
+                      {calendarData.trailingNextDays.map((d, idx) => (
+                        <span key={`next-${idx}`} className="text-slate-400">
+                          {d}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Glossy Red & Gold "BOOK A MEETING ->" CTA Button */}
+              <div className="relative z-10 mt-6">
+                <button
+                  type="button"
+                  onClick={() => setShowContactForm(true)}
+                  className="group relative overflow-hidden w-full flex items-center justify-center gap-3 py-3.5 px-6 rounded-full bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#991b1b] hover:from-[#dc2626] hover:to-[#b91c1c] text-white font-bold text-xs sm:text-sm uppercase tracking-wider border border-amber-300/70 shadow-[0_10px_28px_rgba(185,28,28,0.55)] hover:shadow-[0_14px_34px_rgba(245,158,11,0.38)] transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+                >
+                  <span className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-amber-200/70 to-transparent" />
+                  <svg className="w-4 h-4 text-amber-200 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                  </svg>
+                  <span>Book A Meeting</span>
+                  <span className="text-amber-200 transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
+                </button>
+                <p className="mt-3 text-center text-[11px] text-amber-100/85 font-medium tracking-wide">
+                  Reserve your holiday slot in seconds &bull; Instant confirmation
                 </p>
               </div>
-
-              {/* Mini December 2026 Real Calendar Visual */}
-              <div className="shrink-0 w-36 sm:w-40 rounded-xl overflow-hidden bg-[#fdf8ec] text-slate-800 shadow-xl border border-amber-200/90 rotate-2">
-                <div className="bg-gradient-to-r from-[#b91c1c] to-[#991b1b] text-white text-[9px] font-bold tracking-widest uppercase text-center py-1.5">
-                  December 2026
-                </div>
-                <div className="px-1.5 pt-1.5 pb-0.5 grid grid-cols-7 gap-0.5 text-[7px] font-bold text-center text-red-700/80 uppercase">
-                  <span>Mo</span>
-                  <span>Tu</span>
-                  <span>We</span>
-                  <span>Th</span>
-                  <span>Fr</span>
-                  <span>Sa</span>
-                  <span>Su</span>
-                </div>
-                <div className="px-1.5 pb-2 grid grid-cols-7 gap-0.5 text-[8px] font-semibold text-center text-slate-700">
-                  <span className="text-slate-400">30</span>
-                  {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
-                    <span
-                      key={day}
-                      className={
-                        day === 25
-                          ? `inline-flex items-center justify-center rounded-full bg-emerald-700 text-white font-bold shadow-xs ${
-                              currentDecDay === 25 ? "ring-2 ring-amber-300" : ""
-                            }`
-                          : day === currentDecDay
-                          ? "inline-flex items-center justify-center rounded-sm bg-amber-300 text-slate-900 font-bold shadow-xs"
-                          : ""
-                      }
-                    >
-                      {day}
-                    </span>
-                  ))}
-                  <span className="text-slate-400">1</span>
-                  <span className="text-slate-400">2</span>
-                  <span className="text-slate-400">3</span>
-                </div>
-              </div>
             </div>
-
-            {/* Glossy Red & Gold "BOOK A MEETING ->" CTA Button */}
-            <div className="relative z-10 mt-6">
-              <button
-                type="button"
-                onClick={() => setShowContactForm(true)}
-                className="group relative overflow-hidden w-full flex items-center justify-center gap-3 py-3.5 px-6 rounded-full bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#991b1b] hover:from-[#dc2626] hover:to-[#b91c1c] text-white font-bold text-xs sm:text-sm uppercase tracking-wider border border-amber-300/70 shadow-[0_10px_28px_rgba(185,28,28,0.55)] hover:shadow-[0_14px_34px_rgba(245,158,11,0.38)] transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
-              >
-                <span className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-amber-200/70 to-transparent" />
-                <svg className="w-4 h-4 text-amber-200 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                  <line x1="16" y1="2" x2="16" y2="6" />
-                  <line x1="8" y1="2" x2="8" y2="6" />
-                  <line x1="3" y1="10" x2="21" y2="10" />
-                </svg>
-                <span>Book A Meeting</span>
-                <span className="text-amber-200 transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
-              </button>
-              <p className="mt-3 text-center text-[11px] text-amber-100/85 font-medium tracking-wide">
-                Reserve your holiday slot in seconds &bull; Instant confirmation
-              </p>
-            </div>
-          </div>
-        </motion.div>
+          </motion.div>
+        )}
       </div>
 
       {/* Overlay Modal Portal */}
