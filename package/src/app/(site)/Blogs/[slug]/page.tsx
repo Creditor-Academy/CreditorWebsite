@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import BlogDetail from "@/app/components/Blogs/BlogDetail";
-import { getJournalPostBySlug, getAllJournalSlugs } from "@/lib/journalPosts";
+import { getJournalPostBySlug, getAllJournalSlugs, type JournalPost } from "@/lib/journalPosts";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://creditoracademy.com";
 
@@ -225,7 +225,23 @@ export default async function JournalPostPage({ params }: PageProps) {
       {faqLd ? (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqLd) }} />
       ) : null}
-      <BlogDetail post={post} />
+      <BlogDetail post={journalPostForDetail(post)} />
     </main>
   );
+}
+
+/**
+ * BlogDetail renders category, title, date, read time, image and content.
+ * The other post fields stay in the document head and JSON-LD above, and are
+ * not copied into the client component payload.
+ */
+function journalPostForDetail(post: JournalPost): JournalPost {
+  return {
+    category: post.category,
+    title: post.title,
+    date: post.date,
+    readTime: post.readTime,
+    image: post.image,
+    content: post.content,
+  } as JournalPost;
 }
