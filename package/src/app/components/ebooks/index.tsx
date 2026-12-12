@@ -89,9 +89,9 @@ export default function EbooksPage() {
         {/* Header Section */}
         <div className="text-center max-w-2xl mx-auto space-y-3">
          
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900">
             Study Guides for Credit and Consumer Topics
-          </h1>
+          </h2>
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
             Educational content only. Not legal, tax or financial advice. Consult a qualified professional for your situation.
           </p>

@@ -201,10 +201,10 @@ const PAGE_SEO: Record<string, PageSeoEntry> = {
     keywords: ["creditor academy documentation", "course guides", "student resources", "help center", "creditor academy"],
   },
   "/ebooks": {
-    title: "Free eBooks on Trusts & Asset Protection | Creditor Academy",
+    title: "eBook Study Guides on Credit Topics | Creditor Academy",
     description:
-      "Download Creditor Academy eBooks on business trusts, asset protection, business credit and private wealth strategies.",
-    keywords: ["creditor academy ebooks", "business trust ebook", "asset protection ebook", "wealth building ebook", "creditor academy"],
+      "Study guides by PaulMichael Rowland on credit schemes, debt collection defense and child support topics. Educational only. Start with the free webclass.",
+    keywords: ["creditor academy ebooks", "credit study guide", "debt collection defense guide", "child support guide", "business trust ebook", "asset protection ebook", "creditor academy"],
   },
   "/enterprise-tnc": {
     title: "Enterprise Terms & Conditions | Creditor Academy",

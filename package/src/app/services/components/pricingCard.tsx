@@ -50,7 +50,7 @@ function Pricing() {
             return (
               <div
                 key={index}
-                className="rounded-3xl overflow-hidden cursor-pointer group flex flex-col h-full shadow-2xl"
+                className="rounded-3xl overflow-hidden group flex flex-col h-full shadow-2xl"
               >
                 {/* Card shell uses glass style so it reads well over animated background */}
                 <div className="flex flex-col h-full bg-white/90 dark:bg-neutral-900/60 backdrop-blur-sm border border-white/6 dark:border-neutral-800/40 rounded-3xl overflow-hidden">
