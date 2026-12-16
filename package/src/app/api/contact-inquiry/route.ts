@@ -33,6 +33,7 @@ export async function POST(request: Request) {
 
     // Honeypot check: silently discard bot submissions without storing or emailing
     if (isHoneypotTriggered(body)) {
+      console.warn("[CONTACT-INQUIRY] Honeypot triggered; discarding submission.");
       return NextResponse.json({
         success: true,
         data: {
@@ -110,7 +111,7 @@ export async function POST(request: Request) {
           "Content-Type": "application/x-www-form-urlencoded",
         },
         body: params.toString(),
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.timeout(20000),
       });
     } catch (fetchErr) {
       const isTimeout =

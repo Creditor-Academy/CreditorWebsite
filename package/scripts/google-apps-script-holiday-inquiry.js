@@ -233,7 +233,12 @@ function createGrokBotReplyDraft_(name, email, phone, purpose, message, preferre
   // Payment/Billing: skip draft entirely — the team handles billing replies manually.
   // This prevents any risk of sending account-related information to a visitor-submitted
   // email address that cannot be verified at submission time.
-  if (purpose.indexOf('Payment') !== -1) {
+  const purposeLower = String(purpose || '').toLowerCase();
+  const isSensitivePayment =
+    purposeLower.indexOf('payment') !== -1 ||
+    purposeLower.indexOf('billing') !== -1 ||
+    purposeLower.indexOf('receipt') !== -1;
+  if (isSensitivePayment) {
     return false;
   }
 
@@ -282,7 +287,7 @@ function createGrokBotReplyDraft_(name, email, phone, purpose, message, preferre
   }
 
   const subject = 'Re: Your Creditor Academy Inquiry (' + purpose + ')';
-  if (AUTO_SEND_CUSTOMER_REPLIES) {
+  if (AUTO_SEND_CUSTOMER_REPLIES && !isSensitivePayment) {
     GmailApp.sendEmail(email, subject, replyBody);
   } else {
     GmailApp.createDraft(email, subject, replyBody);

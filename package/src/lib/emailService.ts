@@ -504,56 +504,142 @@ export function buildContactInquiryEmails(data: ContactInquiryEmailData) {
   const safeCounselor = data.counselor ? escapeHtml(data.counselor) : "";
   const safeMessage = data.message ? escapeHtml(data.message) : "";
   const safeAssignedTeam = escapeHtml(data.assignedTeam);
+  const replyMailtoSubject = escapeHtml(
+    encodeURIComponent(sanitizeEmailHeader(`Re: ${data.purpose} - Creditor Academy`))
+  );
 
-  const bookingLinksHtml = data.bookingLinks
+  const bookingButtonsHtml = data.bookingLinks
     .map(
-      (b) =>
-        `<li style="margin: 6px 0;"><strong>${escapeHtml(b.name)}</strong> (${escapeHtml(b.role)}): <a href="${escapeHtml(b.url)}" style="color: #2563eb;">Book a Slot</a></li>`
+      (b) => `
+        <td style="width: 33.33%; padding: 0 4px; vertical-align: top;">
+          <a href="${escapeHtml(b.url)}" style="display: block; text-align: center; padding: 11px 8px; background: #2563eb; color: #ffffff; text-decoration: none; border-radius: 10px; font-size: 13px; font-weight: 700; line-height: 1.25;">
+            ${escapeHtml(b.name)} &rarr;
+            <span style="display: block; margin-top: 2px; font-size: 10px; font-weight: 500; color: #dbeafe;">${escapeHtml(b.role)}</span>
+          </a>
+        </td>`
     )
     .join("");
 
   const loginHelpHtml =
     data.purpose === "Login / Password Issue"
-      ? `<div style="margin: 16px 0; padding: 14px; background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 6px;">
-           <p style="margin: 0 0 6px; font-weight: 600; color: #1e3a8a;">Quick Login Help — Forgot Your Password?</p>
-           <p style="margin: 0; font-size: 13px; color: #334155;">Visit the Creditor Academy login page, click <strong>"Forgot your password?"</strong>, enter your registered email address, and check your inbox/spam folder for the reset link.</p>
+      ? `<div style="margin: 18px 0 0; padding: 14px 16px; background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 10px;">
+           <div style="margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #1e3a8a;">Quick Login Help &mdash; Forgot Your Password?</div>
+           <div style="margin: 0; font-size: 13px; line-height: 1.55; color: #334155;">Visit the Creditor Academy login page, click <strong>&quot;Forgot your password?&quot;</strong>, enter your registered email address, and check your inbox/spam folder for the reset link.</div>
          </div>`
       : "";
 
   const customerHtml = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1e293b;">
-      <h2 style="margin: 0 0 12px; color: #0f172a;">We Received Your Request, ${safeName}!</h2>
-      <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: #475569;">
-        Thank you for contacting Creditor Academy. Here is a copy of your submitted details:
-      </p>
-      <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 14px;">
-        <tr><td style="padding: 8px 0; color: #64748b; width: 140px;">Inquiry Type</td><td style="padding: 8px 0; font-weight: 600;">${safePurpose}</td></tr>
-        <tr><td style="padding: 8px 0; color: #64748b;">Preferred Contact</td><td style="padding: 8px 0;">${safePreferredContact}</td></tr>
-        <tr><td style="padding: 8px 0; color: #64748b;">Phone</td><td style="padding: 8px 0;">${safePhone}</td></tr>
-        ${safeMessage ? `<tr><td style="padding: 8px 0; color: #64748b;">Message</td><td style="padding: 8px 0;">${safeMessage}</td></tr>` : ""}
-      </table>
-      ${loginHelpHtml}
-      <div style="margin: 16px 0; padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
-        <p style="margin: 0 0 8px; font-weight: 600; color: #0f172a;">Want to schedule a live call with a counselor?</p>
-        <ul style="margin: 0; padding-left: 18px; font-size: 13px; color: #334155;">${bookingLinksHtml}</ul>
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: #f1f5f9; padding: 28px 14px; color: #0f172a;">
+      <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);">
+        <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); padding: 24px 28px; color: #ffffff;">
+          <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #93c5fd; font-weight: 700;">Creditor Academy &bull; Request Confirmation</div>
+          <h2 style="margin: 8px 0 0; font-size: 21px; font-weight: 700; line-height: 1.3; color: #ffffff;">We Received Your Request, ${safeName}!</h2>
+        </div>
+        <div style="padding: 24px 28px 28px;">
+          <p style="margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: #475569;">
+            Thank you for contacting Creditor Academy. Here is a summary of your submitted details:
+          </p>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 4px 18px;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+              <tr>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #64748b; width: 145px;">Inquiry Type</td>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; font-weight: 600; color: #0f172a;">${safePurpose}</td>
+              </tr>
+              <tr>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;">Preferred Contact</td>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #0f172a;">${safePreferredContact}</td>
+              </tr>
+              ${
+                safeCounselor
+                  ? `<tr>
+                      <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;">Selected Advisor</td>
+                      <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; font-weight: 600; color: #0f172a;">${safeCounselor}</td>
+                    </tr>`
+                  : ""
+              }
+              <tr>
+                <td style="padding: 12px 0; ${safeMessage ? "border-bottom: 1px solid #e2e8f0;" : ""} color: #64748b;">Phone</td>
+                <td style="padding: 12px 0; ${safeMessage ? "border-bottom: 1px solid #e2e8f0;" : ""} color: #0f172a;"><a href="tel:${safePhone}" style="color: #2563eb; text-decoration: none; font-weight: 500;">${safePhone}</a></td>
+              </tr>
+              ${
+                safeMessage
+                  ? `<tr>
+                      <td style="padding: 12px 0; color: #64748b; vertical-align: top;">Message</td>
+                      <td style="padding: 12px 0; color: #0f172a; line-height: 1.55;">${safeMessage}</td>
+                    </tr>`
+                  : ""
+              }
+            </table>
+          </div>
+          ${loginHelpHtml}
+          <div style="margin-top: 20px; padding: 18px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px;">
+            <div style="font-size: 13px; font-weight: 700; color: #1e3a8a; margin-bottom: 12px;">Book or Reschedule a 1-on-1 Call:</div>
+            <table style="width: 100%; border-collapse: collapse;">
+              <tr>${bookingButtonsHtml}</tr>
+            </table>
+          </div>
+          <p style="margin: 22px 0 0; font-size: 12px; color: #94a3b8; text-align: center;">
+            Our team will follow up with you shortly. &mdash; Creditor Academy Team
+          </p>
+        </div>
       </div>
-      <p style="margin: 16px 0 0; font-size: 12px; color: #94a3b8;">Creditor Academy Team</p>
     </div>
   `;
 
   const teamHtml = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1e293b;">
-      <h2 style="margin: 0 0 12px; color: #0f172a;">New Website Inquiry — ${safePurpose}</h2>
-      <p style="margin: 0 0 12px; font-size: 13px; color: #475569;">Assigned Team: <strong>${safeAssignedTeam}</strong></p>
-      <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
-        <tr><td style="padding: 6px 0; color: #64748b; width: 140px;">Name</td><td style="padding: 6px 0;"><strong>${safeName}</strong></td></tr>
-        <tr><td style="padding: 6px 0; color: #64748b;">Email</td><td style="padding: 6px 0;">${safeEmail}</td></tr>
-        <tr><td style="padding: 6px 0; color: #64748b;">Phone</td><td style="padding: 6px 0;">${safePhone}</td></tr>
-        <tr><td style="padding: 6px 0; color: #64748b;">Category</td><td style="padding: 6px 0;">${safePurpose}</td></tr>
-        <tr><td style="padding: 6px 0; color: #64748b;">Preferred Contact</td><td style="padding: 6px 0;">${safePreferredContact}</td></tr>
-        ${safeCounselor ? `<tr><td style="padding: 6px 0; color: #64748b;">Selected Counselor</td><td style="padding: 6px 0;">${safeCounselor}</td></tr>` : ""}
-        <tr><td style="padding: 6px 0; color: #64748b;">Message</td><td style="padding: 6px 0;">${safeMessage || "N/A"}</td></tr>
-      </table>
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: #f1f5f9; padding: 28px 14px; color: #0f172a;">
+      <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);">
+        <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); padding: 24px 28px; color: #ffffff;">
+          <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #93c5fd; font-weight: 700;">Creditor Academy &bull; New Website Inquiry</div>
+          <h2 style="margin: 8px 0 0; font-size: 21px; font-weight: 700; line-height: 1.3; color: #ffffff;">${safePurpose}</h2>
+        </div>
+        <div style="padding: 24px 28px 28px;">
+          <div style="display: inline-block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; border-radius: 999px; padding: 5px 14px; font-size: 12px; font-weight: 600; margin-bottom: 18px;">
+            Assigned To: ${safeAssignedTeam}${safeCounselor ? ` (${safeCounselor})` : ""}
+          </div>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 4px 18px;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+              <tr>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #64748b; width: 145px;">Full Name</td>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; font-weight: 600; color: #0f172a;">${safeName}</td>
+              </tr>
+              <tr>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;">Email</td>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0;"><a href="mailto:${safeEmail}" style="color: #2563eb; text-decoration: none; font-weight: 500;">${safeEmail}</a></td>
+              </tr>
+              <tr>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;">Phone</td>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0;"><a href="tel:${safePhone}" style="color: #2563eb; text-decoration: none; font-weight: 500;">${safePhone}</a></td>
+              </tr>
+              <tr>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;">Category</td>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #0f172a;">${safePurpose}</td>
+              </tr>
+              <tr>
+                <td style="padding: 12px 0; ${safeCounselor ? "border-bottom: 1px solid #e2e8f0;" : ""} color: #64748b;">Preferred Contact</td>
+                <td style="padding: 12px 0; ${safeCounselor ? "border-bottom: 1px solid #e2e8f0;" : ""} color: #0f172a;">${safePreferredContact}</td>
+              </tr>
+              ${
+                safeCounselor
+                  ? `<tr>
+                      <td style="padding: 12px 0; color: #64748b;">Selected Advisor</td>
+                      <td style="padding: 12px 0; font-weight: 600; color: #0f172a;">${safeCounselor}</td>
+                    </tr>`
+                  : ""
+              }
+            </table>
+          </div>
+          <div style="margin-top: 16px; padding: 14px 18px; background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 10px;">
+            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #1e40af; font-weight: 700; margin-bottom: 4px;">Message</div>
+            <div style="font-size: 14px; line-height: 1.55; color: #1e293b;">${safeMessage || "N/A"}</div>
+          </div>
+          <div style="margin-top: 22px;">
+            <a href="mailto:${safeEmail}?subject=${replyMailtoSubject}" style="display: inline-block; background: #2563eb; color: #ffffff; text-decoration: none; font-size: 13px; font-weight: 600; padding: 11px 22px; border-radius: 10px;">
+              Reply to ${safeName} &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   `;
 

@@ -125,7 +125,7 @@ export default function GoogleSheetContactForm({
         },
         body: JSON.stringify({
           ...validation.data,
-          website: formData.website,
+          ca_hp_field: formData.website,
         }),
       });
 
@@ -257,15 +257,23 @@ export default function GoogleSheetContactForm({
               overflow: "hidden",
             }}
           >
-            <label htmlFor={`${formId}-website`}>Website</label>
+            <label htmlFor={`${formId}-hp`}>Leave this field empty</label>
             <input
-              id={`${formId}-website`}
+              id={`${formId}-hp`}
               type="text"
-              name="website"
+              name="ca_hp_field"
               tabIndex={-1}
-              autoComplete="off"
+              autoComplete="one-time-code"
+              data-lpignore="true"
+              data-1p-ignore="true"
+              readOnly
+              onFocus={(e) => {
+                e.currentTarget.readOnly = false;
+              }}
               value={formData.website}
-              onChange={handleChange}
+              onChange={(e) =>
+                setFormData((prev) => ({ ...prev, website: e.target.value }))
+              }
             />
           </div>
 

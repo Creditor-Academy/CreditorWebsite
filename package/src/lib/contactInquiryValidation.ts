@@ -30,6 +30,7 @@ export interface ContactInquiryInput {
   counselor?: unknown;
   message?: unknown;
   website?: unknown; // Honeypot field
+  ca_hp_field?: unknown; // Autofill-safe DOM honeypot field
 }
 
 export interface ValidatedContactInquiry {
@@ -98,7 +99,10 @@ export function validateAppsScriptUrl(rawUrl: string | undefined): string | null
 }
 
 export function isHoneypotTriggered(body: ContactInquiryInput): boolean {
-  return typeof body.website === "string" && body.website.trim().length > 0;
+  const legacyHp = typeof body.website === "string" && body.website.trim().length > 0;
+  const formHp =
+    typeof body.ca_hp_field === "string" && body.ca_hp_field.trim().length > 0;
+  return legacyHp || formHp;
 }
 
 export function validateContactInquiry(
