@@ -101,7 +101,7 @@ function Pricing() {
                             <div className="bg-primary w-6 h-6 flex items-center justify-center rounded-full flex-shrink-0">
                               <Image src="https://res.cloudinary.com/dlndnmuq1/image/upload/v1768883682/creditor-website-assets/images/Icon/right-check.svg" alt="check" width={16} height={16} />
                             </div>
-                            <span className="text-black-700 dark:text-gray-200">{item}</span>
+                            <span className={index === 1 ? "text-indigo-800 dark:text-indigo-200" : "text-black-700 dark:text-gray-200"}>{item}</span>
                           </li>
                         ))}
                       </ul>
@@ -109,14 +109,12 @@ function Pricing() {
 
                     {/* Subscribe Button */}
                     <div className="mt-4">
-                      <a
-                        href={value?.payLink || "#"}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <Link
+                        href="/contact"
                         className="relative inline-flex justify-center items-center w-full bg-gradient-to-r from-primary to-secondary hover:from-secondary hover:to-primary text-white font-bold py-4 rounded-full shadow-lg transition-all duration-300 hover:-translate-y-1 hover:scale-105"
                       >
                         Get Started
-                      </a>
+                      </Link>
                     </div>
                   </div>
                 </div>
