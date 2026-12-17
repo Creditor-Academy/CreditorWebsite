@@ -256,7 +256,8 @@ const pricingData2 = {
         {
             planName: "Starter Plan",
             tag: "Basic",
-            planPrice: "$99",
+            planPrice: "FREE",
+            hostingPrice: "$49/month",
             cancelPrice: "$500",
             planDescp: "Ideal for startups and small businesses taking their first steps online.",
             planIncludes: ["Competitive research & insights", "Wireframing and prototyping", "Basic tracking setup (Google Analytics, etc.)", "Standard contact form integration"],
