@@ -84,8 +84,10 @@ export default function ComparisonTable({
   featuresData,
 }: ComparisonTableProps) {
   const features = featuresData ?? DEFAULT_FEATURES;
+  void starterPaymentLink;
+  void cadillacPaymentLink;
 
-  const renderCell = (value: string | boolean | undefined, highlight = false) => {
+  const renderCell = (value: string | boolean | undefined, highlight = false, cadillac = false) => {
     if (typeof value === "boolean") {
       return value ? (
         <div className="flex items-center gap-2 text-sm sm:text-base font-medium text-green-600 dark:text-green-400">
@@ -113,7 +115,11 @@ export default function ComparisonTable({
 
     return (
       <span
-        className={`text-sm sm:text-base ${highlight ? "font-semibold text-indigo-700 dark:text-indigo-300" : "text-gray-700 dark:text-gray-200"
+        className={`text-sm sm:text-base ${highlight
+          ? "font-semibold text-indigo-700 dark:text-indigo-300"
+          : cadillac
+            ? "text-indigo-800 dark:text-indigo-200"
+            : "text-gray-700 dark:text-gray-200"
           }`}
       >
         {value}
@@ -173,6 +179,7 @@ export default function ComparisonTable({
                   </p>
                 </div>
                 <div className="mt-4 flex flex-col sm:flex-row gap-2">
+                  {/* Pay Now temporarily hidden. Payment link is unchanged and can be restored.
                   <a
                     href={starterPaymentLink ?? "https://app.tilled.com/pay/cs_XXnmJBwnQdA3GkVMAD5XA#fidkdWxabmB8Jz8ndW5aR1d1bkgwdTxVYlNhd2tzbjFDMU8xNmZ2TE9WYDNTQEZjRjBkcF9UfH83fEpwSUl1Z2dMbDI8TWlHR2FPUTRsfEx9SFVSYElIdV82b0BWTzRLQDFkTXQzZkJ2UlIzNEg2MX9xTCcpJ2RmZmpwa3FabGEnPydkZmZxWkJpQmlWS1Z3bEtoPHJQMnFwfXJqYScpJ2RmZmpwa3Faa2RoYCc%2FJ0xodWB3bHBoJUJ3anB1J3g%3D"}
                     target="_blank"
@@ -181,6 +188,7 @@ export default function ComparisonTable({
                   >
                     Pay Now
                   </a>
+                  */}
                 </div>
               </div>
 
@@ -203,6 +211,7 @@ export default function ComparisonTable({
                   </p>
                 </div>
                 <div className="mt-4 flex flex-col sm:flex-row gap-2">
+                  {/* Pay Now temporarily hidden. Payment link is unchanged and can be restored.
                   <a
                     href={cadillacPaymentLink ?? "https://app.tilled.com/pay/cs_U8WoPet8CAIGtQ2tDWDQ2#fidkdWxabmB8Jz8ndW5aR1d1bkgwdTxVYlNhd2tzbjFDMU8xNmZ2TE9WYDNTQEZjRjBkcF9UfH83fEpwSUl1Z2dMbDI8TWlHR2FPUTRsfEx9SFVSYElIdV82b0BWTzRLQDFkTXQzZkJ2UlIzNEg2MX9xTCcpJ2RmZmpwa3FabGEnPydkZmZxWkJpQmlWS1Z3bEtoPHJQMnFwfXJqYScpJ2RmZmpwa3Faa2RoYCc%2FJ0xodWB3bHBoJUJ3anB1J3g%3D"}
                     target="_blank"
@@ -211,6 +220,7 @@ export default function ComparisonTable({
                   >
                     Pay Now
                   </a>
+                  */}
                 </div>
               </div>
             </div>
@@ -238,7 +248,7 @@ export default function ComparisonTable({
                     <div
                       className={`${cadillacBetter ? "bg-indigo-50 dark:bg-indigo-900/30 rounded py-2 px-3" : ""}`}
                     >
-                      {renderCell(cadillacVal, cadillacBetter)}
+                      {renderCell(cadillacVal, cadillacBetter, true)}
                     </div>
                   </div>
                 );
