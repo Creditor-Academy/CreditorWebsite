@@ -160,14 +160,16 @@ export default function ComparisonTable({
                   <div className="text-sm sm:text-lg uppercase tracking-wide font-semibold text-indigo-600 dark:text-indigo-400">
                     Starter
                   </div>
-                  <div className="mt-2 flex items-baseline gap-2">
-                    <span className="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-gray-100">$99</span>
-                    <span className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Starter Plan</span>
+                  <div className="mt-2 flex flex-col gap-1">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-sm sm:text-base text-gray-600 dark:text-gray-300">Website:</span>
+                      <span className="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-gray-100">FREE</span>
+                    </div>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-sm sm:text-base text-gray-600 dark:text-gray-300">Hosting:</span>
+                      <span className="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-gray-100">$49/month</span>
+                    </div>
                   </div>
-                  {/* Maintenance Charge */}
-                  <p className="text-sm sm:text-base font-extrabold text-black-500 dark:text-gray-400 mt-1">
-                    + $49/month Maintenance + Hosting
-                  </p>
                   <p className="mt-3 text-sm sm:text-base text-gray-600 dark:text-gray-300">
                     Fast & lean website — ideal for smaller projects and quick launches.
                   </p>

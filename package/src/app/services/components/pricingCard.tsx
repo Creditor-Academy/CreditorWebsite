@@ -69,10 +69,20 @@ function Pricing() {
                       <h3 className="text-white text-2-xl font-bold">{value?.planName}</h3>
                     </div>
                     <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
-                      <div className="flex items-center gap-2">
-                        {value.cancelPrice && <del className="text-white/70">{value.cancelPrice}</del>}
-                        <span className="text-2xl font-bold">{value.planPrice}</span>
-                      </div>
+                      {value.hostingPrice ? (
+                        <div className="flex flex-col">
+                          {value.cancelPrice && (
+                            <del className="text-white/70 text-sm leading-none">{value.cancelPrice}</del>
+                          )}
+                          <span className="text-2xl font-bold leading-tight">Website: {value.planPrice}</span>
+                          <span className="text-lg font-semibold">Hosting: {value.hostingPrice}</span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          {value.cancelPrice && <del className="text-white/70">{value.cancelPrice}</del>}
+                          <span className="text-2xl font-bold">{value.planPrice}</span>
+                        </div>
+                      )}
                     </div>
                   </div>
 
