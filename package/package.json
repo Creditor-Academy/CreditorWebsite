@@ -8,6 +8,7 @@
     "postbuild": "next-sitemap",
     "start": "next start",
     "lint": "next lint",
+    "test": "tsx --test tests/*.test.ts",
     "migrate:images": "node scripts/migrate-to-cloudinary.js",
     "update:images": "node scripts/migrate-to-cloudinary.js --force",
     "update:image": "node scripts/migrate-to-cloudinary.js --file"
