@@ -7,6 +7,7 @@ import {
   escapeHtml,
   sanitizeEmailHeader,
   buildContactInquiryEmails,
+  getContactSmtpConfig,
   getRoutingRecipients,
 } from "../src/lib/emailService";
 import {
@@ -284,4 +285,51 @@ test("12. Gmail payment lookup removed and sensitive payment replies never auto-
   assert.ok(!content.includes("farah@lmsathena.com"));
 
   assert.deepEqual(getRoutingRecipients("eBook / Free Trial Request"), []);
+});
+
+test("13. Contact booking SMTP overrides stay separate from webinar SMTP with safe fallback", () => {
+  const prev = {
+    SMTP_HOST: process.env.SMTP_HOST,
+    SMTP_PORT: process.env.SMTP_PORT,
+    SMTP_SECURE: process.env.SMTP_SECURE,
+    SMTP_USER: process.env.SMTP_USER,
+    SMTP_PASS: process.env.SMTP_PASS,
+    EMAIL_FROM: process.env.EMAIL_FROM,
+    CONTACT_SMTP_USER: process.env.CONTACT_SMTP_USER,
+    CONTACT_SMTP_PASS: process.env.CONTACT_SMTP_PASS,
+    CONTACT_EMAIL_FROM: process.env.CONTACT_EMAIL_FROM,
+  };
+
+  try {
+    process.env.SMTP_HOST = "smtp.gmail.com";
+    process.env.SMTP_PORT = "587";
+    process.env.SMTP_SECURE = "false";
+    process.env.SMTP_USER = "webinar-sender@example.com";
+    process.env.SMTP_PASS = "webinar-pass";
+    process.env.EMAIL_FROM = "noreply@example.com";
+    delete process.env.CONTACT_SMTP_USER;
+    delete process.env.CONTACT_SMTP_PASS;
+    delete process.env.CONTACT_EMAIL_FROM;
+
+    const fallback = getContactSmtpConfig();
+    assert.equal(fallback.user, "webinar-sender@example.com");
+    assert.equal(fallback.pass, "webinar-pass");
+    assert.equal(fallback.fromEmail, "noreply@example.com");
+
+    process.env.CONTACT_SMTP_USER = "booking-sender@example.com";
+    process.env.CONTACT_SMTP_PASS = "booking-pass";
+    process.env.CONTACT_EMAIL_FROM = "booking-sender@example.com";
+
+    const isolated = getContactSmtpConfig();
+    assert.equal(isolated.host, "smtp.gmail.com");
+    assert.equal(isolated.port, 587);
+    assert.equal(isolated.user, "booking-sender@example.com");
+    assert.equal(isolated.pass, "booking-pass");
+    assert.equal(isolated.fromEmail, "booking-sender@example.com");
+  } finally {
+    for (const [k, v] of Object.entries(prev)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
 });
