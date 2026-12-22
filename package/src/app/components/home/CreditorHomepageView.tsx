@@ -16,10 +16,21 @@ import CoursesSection from "./sections/CoursesSection";
 import PricingSection from "./sections/PricingSection";
 import TestimonialsSection from "./sections/TestimonialsSection";
 import ContactSection from "./sections/ContactSection";
+import {
+  HomepageSnowOverlay,
+  FestiveRibbonCorner,
+  HangingOrnamentsCluster,
+  ChristmasTreeWithGifts,
+} from "@/app/components/theme/ChristmasDecor";
+import { isHolidayThemeEnabled } from "@/lib/themeConfig";
 
 export default function CreditorHomepageView() {
+  const holidayActive = isHolidayThemeEnabled();
+
   return (
-    <div className="w-full bg-white text-[#475569] font-sans antialiased overflow-x-clip">
+    <div className="relative w-full bg-white text-[#475569] font-sans antialiased overflow-x-clip">
+      {/* Subtle full-homepage snowfall overlay */}
+      {holidayActive && <HomepageSnowOverlay />}
       {/* Dark Navy wrapper bridging Hero, Floating Stats Strip, and Grok Bots */}
       <div className="relative w-full bg-[#020617]">
         {/* 1. Hero Section (Lifestyle Background + Free Webinar Class Card) */}
@@ -43,13 +54,26 @@ export default function CreditorHomepageView() {
       <InstructorSection />
 
       {/* 6. Masterclass Membership Section ($69/mo Full Membership Pass) */}
-      <MasterclassSection />
+      <div className="relative">
+        {holidayActive && (
+          <>
+            <HangingOrnamentsCluster className="hidden lg:block absolute top-0 left-6 w-36 h-32 opacity-95 z-10" />
+            <HangingOrnamentsCluster className="hidden lg:block absolute top-0 right-6 w-36 h-32 opacity-95 z-10" flipX />
+          </>
+        )}
+        <MasterclassSection />
+      </div>
 
       {/*7. Offer Component */}
       <Offer />
 
       {/* 8. Explore Our Premium Courses (Become Private, Operate Private, Financial Freedom) */}
-      <CoursesSection />
+      <div className="relative">
+        {holidayActive && (
+          <HangingOrnamentsCluster className="hidden lg:block absolute top-0 right-8 w-32 h-28 opacity-95 z-10" />
+        )}
+        <CoursesSection />
+      </div>
 
       {/* 9. Become and Operate Private Free Recorded Class & FAQ */}
       <FreeWebinarSection />
@@ -58,13 +82,26 @@ export default function CreditorHomepageView() {
       {/* <FreedomFormulaSection /> */}
 
       {/* 10. Simple Pricing & Good To Know Section */}
-      <PricingSection />
+      <div className="relative">
+        {holidayActive && (
+          <>
+            <FestiveRibbonCorner className="hidden lg:block absolute top-2 left-0 w-44 h-34 opacity-85 z-10" />
+            <FestiveRibbonCorner className="hidden lg:block absolute top-2 right-0 w-44 h-34 opacity-85 z-10" flipX />
+          </>
+        )}
+        <PricingSection />
+      </div>
 
       {/* 11. Student Voices & Testimonials */}
       {/* <TestimonialsSection /> */}
 
       {/* 12. Contact & Let's Build Your Next Step */}
-      <ContactSection />
+      <div className="relative">
+        {holidayActive && (
+          <ChristmasTreeWithGifts className="hidden lg:block absolute bottom-3 right-6 w-24 h-28 opacity-95 z-10 drop-shadow-md" />
+        )}
+        <ContactSection />
+      </div>
     </div>
   );
 }

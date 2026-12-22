@@ -1,6 +1,25 @@
 import nodemailer from "nodemailer";
 
 /**
+ * Escape HTML special characters before interpolating user-controlled values into HTML emails.
+ */
+export function escapeHtml(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
+ * Strip CR/LF characters from email headers/subjects to prevent header injection.
+ */
+export function sanitizeEmailHeader(value: unknown): string {
+  return String(value ?? "").replace(/[\r\n]+/g, " ").trim();
+}
+
+/**
  * Email service for sending notifications to team members
  */
 
@@ -141,6 +160,12 @@ function generateTeamNotificationEmail(data: TeamNotificationData): string {
   const isPreRecorded = sessionType === "pre-recorded" || (sessionType !== "live" && !meetingLink);
   const formattedSessionDate = formatDateToPST(sessionDate);
 
+  const safeName = escapeHtml(attendeeName);
+  const safeEmail = escapeHtml(attendeeEmail);
+  const safePhone = attendeePhone ? escapeHtml(attendeePhone) : "";
+  const safeSessionDate = formattedSessionDate ? escapeHtml(formattedSessionDate) : "";
+  const safeMeetingLink = meetingLink ? escapeHtml(meetingLink) : "";
+
   return `
     <!DOCTYPE html>
     <html>
@@ -159,44 +184,44 @@ function generateTeamNotificationEmail(data: TeamNotificationData): string {
         <table style="width: 100%; border-collapse: collapse;">
           <tr>
             <td style="padding: 8px 0; font-weight: bold; color: #555; width: 150px;">Name:</td>
-            <td style="padding: 8px 0; color: #333;">${attendeeName}</td>
+            <td style="padding: 8px 0; color: #333;">${safeName}</td>
           </tr>
           <tr>
             <td style="padding: 8px 0; font-weight: bold; color: #555;">Email:</td>
-            <td style="padding: 8px 0; color: #333;">${attendeeEmail}</td>
+            <td style="padding: 8px 0; color: #333;">${safeEmail}</td>
           </tr>
-          ${attendeePhone ? `
+          ${safePhone ? `
           <tr>
             <td style="padding: 8px 0; font-weight: bold; color: #555;">Phone:</td>
-            <td style="padding: 8px 0; color: #333;">${attendeePhone}</td>
+            <td style="padding: 8px 0; color: #333;">${safePhone}</td>
           </tr>
           ` : ""}
           <tr>
             <td style="padding: 8px 0; font-weight: bold; color: #555;">Session Type:</td>
             <td style="padding: 8px 0; color: #333;">${isPreRecorded ? "Pre-Recorded Session" : "Live Webinar Session"}</td>
           </tr>
-          ${formattedSessionDate ? `
+          ${safeSessionDate ? `
           <tr>
             <td style="padding: 8px 0; font-weight: bold; color: #555;">Session Date:</td>
-            <td style="padding: 8px 0; color: #333;">${formattedSessionDate}</td>
+            <td style="padding: 8px 0; color: #333;">${safeSessionDate}</td>
           </tr>
           ` : ""}
         </table>
       </div>
 
-      ${!isPreRecorded && meetingLink ? `
+      ${!isPreRecorded && safeMeetingLink ? `
       <div style="background: #fff; padding: 20px; border: 2px solid #026fe2; border-radius: 8px; margin-bottom: 20px;">
         <h2 style="color: #001428; margin-top: 0;">Meeting Link</h2>
         <p style="color: #666; margin-bottom: 15px;">
           Click the button below to join the webinar session and connect with the attendee:
         </p>
-        <a href="${meetingLink}" 
+        <a href="${safeMeetingLink}" 
            style="display: inline-block; background: #026fe2; color: #fff; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; margin: 10px 0;">
           Join Webinar Session
         </a>
         <p style="color: #999; font-size: 12px; margin-top: 15px;">
           Or copy this link: <br>
-          <span style="word-break: break-all; color: #666;">${meetingLink}</span>
+          <span style="word-break: break-all; color: #666;">${safeMeetingLink}</span>
         </p>
       </div>
 
@@ -340,11 +365,11 @@ export async function sendTeamNotificationEmail(data: TeamNotificationData): Pro
     const mailOptions = {
       from: `"Creditor Academy" <${fromEmail}>`,
       to: teamEmails.join(", "),
-      subject: `New ${sessionTypeLabel} Registration - ${data.attendeeName}`,
+      subject: sanitizeEmailHeader(`New ${sessionTypeLabel} Registration - ${data.attendeeName}`),
       text: textContent,
       html: htmlContent,
       // Add reply-to for better email handling
-      replyTo: data.attendeeEmail,
+      replyTo: sanitizeEmailHeader(data.attendeeEmail),
       // Gmail-specific headers
       headers: {
         "X-Priority": "1",
@@ -415,4 +440,257 @@ export async function sendTeamNotificationEmail(data: TeamNotificationData): Pro
     console.error("═══════════════════════════════════════════════════");
   }
 }
+
+export interface ContactInquiryEmailData {
+  name: string;
+  email: string;
+  phone: string;
+  purpose: string;
+  preferredContact?: string;
+  counselor?: string;
+  message?: string;
+  assignedTeam: string;
+  bookingLinks: Array<{ name: string; role: string; url: string }>;
+}
+
+function parseEmailList(raw: string | undefined): string[] {
+  return (raw || "")
+    .split(",")
+    .map((e) => e.trim())
+    .filter((e) => e.length > 0 && e.includes("@"));
+}
+
+export function getRoutingRecipients(purpose: string, counselor?: string): string[] {
+  const rupaliEmail = process.env.RUPALI_EMAIL?.trim() || "";
+  const counselorEmailMap: Record<string, string | undefined> = {
+    brittney: process.env.BRITTNEY_EMAIL?.trim(),
+    angiza: process.env.ANGIZA_EMAIL?.trim(),
+    rupali: rupaliEmail || undefined,
+  };
+  const ebookTeam = parseEmailList(process.env.EBOOK_TEAM_EMAILS);
+  const billingTeam = parseEmailList(process.env.BILLING_TEAM_EMAILS);
+  const supportTeam = parseEmailList(process.env.SUPPORT_TEAM_EMAILS);
+
+  const recipients = new Set<string>();
+  const normalizedCounselor = counselor?.trim().toLowerCase();
+
+  if (purpose.includes("Meeting")) {
+    if (normalizedCounselor && counselorEmailMap[normalizedCounselor]) {
+      recipients.add(counselorEmailMap[normalizedCounselor]!);
+    } else if (rupaliEmail) {
+      recipients.add(rupaliEmail);
+    }
+  } else if (purpose === "eBook / Free Trial Request") {
+    ebookTeam.forEach((e) => recipients.add(e));
+  } else if (purpose === "Payment / Billing / Receipt") {
+    if (billingTeam.length > 0) {
+      billingTeam.forEach((e) => recipients.add(e));
+    } else if (rupaliEmail) {
+      recipients.add(rupaliEmail);
+    }
+  } else {
+    supportTeam.forEach((e) => recipients.add(e));
+  }
+
+  return Array.from(recipients);
+}
+
+export function buildContactInquiryEmails(data: ContactInquiryEmailData) {
+  const safeName = escapeHtml(data.name);
+  const safeEmail = escapeHtml(data.email);
+  const safePhone = escapeHtml(data.phone);
+  const safePurpose = escapeHtml(data.purpose);
+  const safePreferredContact = escapeHtml(data.preferredContact || "Email");
+  const safeCounselor = data.counselor ? escapeHtml(data.counselor) : "";
+  const safeMessage = data.message ? escapeHtml(data.message) : "";
+  const safeAssignedTeam = escapeHtml(data.assignedTeam);
+  const replyMailtoSubject = escapeHtml(
+    encodeURIComponent(sanitizeEmailHeader(`Re: ${data.purpose} - Creditor Academy`))
+  );
+
+  const bookingButtonsHtml = data.bookingLinks
+    .map(
+      (b) => `
+        <td style="width: 33.33%; padding: 0 4px; vertical-align: top;">
+          <a href="${escapeHtml(b.url)}" style="display: block; text-align: center; padding: 11px 8px; background: #2563eb; color: #ffffff; text-decoration: none; border-radius: 10px; font-size: 13px; font-weight: 700; line-height: 1.25;">
+            ${escapeHtml(b.name)} &rarr;
+            <span style="display: block; margin-top: 2px; font-size: 10px; font-weight: 500; color: #dbeafe;">${escapeHtml(b.role)}</span>
+          </a>
+        </td>`
+    )
+    .join("");
+
+  const loginHelpHtml =
+    data.purpose === "Login / Password Issue"
+      ? `<div style="margin: 18px 0 0; padding: 14px 16px; background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 10px;">
+           <div style="margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #1e3a8a;">Quick Login Help &mdash; Forgot Your Password?</div>
+           <div style="margin: 0; font-size: 13px; line-height: 1.55; color: #334155;">Visit the Creditor Academy login page, click <strong>&quot;Forgot your password?&quot;</strong>, enter your registered email address, and check your inbox/spam folder for the reset link.</div>
+         </div>`
+      : "";
+
+  const customerHtml = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: #f1f5f9; padding: 28px 14px; color: #0f172a;">
+      <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);">
+        <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); padding: 24px 28px; color: #ffffff;">
+          <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #93c5fd; font-weight: 700;">Creditor Academy &bull; Request Confirmation</div>
+          <h2 style="margin: 8px 0 0; font-size: 21px; font-weight: 700; line-height: 1.3; color: #ffffff;">We Received Your Request, ${safeName}!</h2>
+        </div>
+        <div style="padding: 24px 28px 28px;">
+          <p style="margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: #475569;">
+            Thank you for contacting Creditor Academy. Here is a summary of your submitted details:
+          </p>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 4px 18px;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+              <tr>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #64748b; width: 145px;">Inquiry Type</td>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; font-weight: 600; color: #0f172a;">${safePurpose}</td>
+              </tr>
+              <tr>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;">Preferred Contact</td>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #0f172a;">${safePreferredContact}</td>
+              </tr>
+              ${
+                safeCounselor
+                  ? `<tr>
+                      <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;">Selected Advisor</td>
+                      <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; font-weight: 600; color: #0f172a;">${safeCounselor}</td>
+                    </tr>`
+                  : ""
+              }
+              <tr>
+                <td style="padding: 12px 0; ${safeMessage ? "border-bottom: 1px solid #e2e8f0;" : ""} color: #64748b;">Phone</td>
+                <td style="padding: 12px 0; ${safeMessage ? "border-bottom: 1px solid #e2e8f0;" : ""} color: #0f172a;"><a href="tel:${safePhone}" style="color: #2563eb; text-decoration: none; font-weight: 500;">${safePhone}</a></td>
+              </tr>
+              ${
+                safeMessage
+                  ? `<tr>
+                      <td style="padding: 12px 0; color: #64748b; vertical-align: top;">Message</td>
+                      <td style="padding: 12px 0; color: #0f172a; line-height: 1.55;">${safeMessage}</td>
+                    </tr>`
+                  : ""
+              }
+            </table>
+          </div>
+          ${loginHelpHtml}
+          <div style="margin-top: 20px; padding: 18px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px;">
+            <div style="font-size: 13px; font-weight: 700; color: #1e3a8a; margin-bottom: 12px;">Book or Reschedule a 1-on-1 Call:</div>
+            <table style="width: 100%; border-collapse: collapse;">
+              <tr>${bookingButtonsHtml}</tr>
+            </table>
+          </div>
+          <p style="margin: 22px 0 0; font-size: 12px; color: #94a3b8; text-align: center;">
+            Our team will follow up with you shortly. &mdash; Creditor Academy Team
+          </p>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const teamHtml = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: #f1f5f9; padding: 28px 14px; color: #0f172a;">
+      <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);">
+        <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); padding: 24px 28px; color: #ffffff;">
+          <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #93c5fd; font-weight: 700;">Creditor Academy &bull; New Website Inquiry</div>
+          <h2 style="margin: 8px 0 0; font-size: 21px; font-weight: 700; line-height: 1.3; color: #ffffff;">${safePurpose}</h2>
+        </div>
+        <div style="padding: 24px 28px 28px;">
+          <div style="display: inline-block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; border-radius: 999px; padding: 5px 14px; font-size: 12px; font-weight: 600; margin-bottom: 18px;">
+            Assigned To: ${safeAssignedTeam}${safeCounselor ? ` (${safeCounselor})` : ""}
+          </div>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 4px 18px;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+              <tr>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #64748b; width: 145px;">Full Name</td>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; font-weight: 600; color: #0f172a;">${safeName}</td>
+              </tr>
+              <tr>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;">Email</td>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0;"><a href="mailto:${safeEmail}" style="color: #2563eb; text-decoration: none; font-weight: 500;">${safeEmail}</a></td>
+              </tr>
+              <tr>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;">Phone</td>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0;"><a href="tel:${safePhone}" style="color: #2563eb; text-decoration: none; font-weight: 500;">${safePhone}</a></td>
+              </tr>
+              <tr>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;">Category</td>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #0f172a;">${safePurpose}</td>
+              </tr>
+              <tr>
+                <td style="padding: 12px 0; ${safeCounselor ? "border-bottom: 1px solid #e2e8f0;" : ""} color: #64748b;">Preferred Contact</td>
+                <td style="padding: 12px 0; ${safeCounselor ? "border-bottom: 1px solid #e2e8f0;" : ""} color: #0f172a;">${safePreferredContact}</td>
+              </tr>
+              ${
+                safeCounselor
+                  ? `<tr>
+                      <td style="padding: 12px 0; color: #64748b;">Selected Advisor</td>
+                      <td style="padding: 12px 0; font-weight: 600; color: #0f172a;">${safeCounselor}</td>
+                    </tr>`
+                  : ""
+              }
+            </table>
+          </div>
+          <div style="margin-top: 16px; padding: 14px 18px; background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 10px;">
+            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #1e40af; font-weight: 700; margin-bottom: 4px;">Message</div>
+            <div style="font-size: 14px; line-height: 1.55; color: #1e293b;">${safeMessage || "N/A"}</div>
+          </div>
+          <div style="margin-top: 22px;">
+            <a href="mailto:${safeEmail}?subject=${replyMailtoSubject}" style="display: inline-block; background: #2563eb; color: #ffffff; text-decoration: none; font-size: 13px; font-weight: 600; padding: 11px 22px; border-radius: 10px;">
+              Reply to ${safeName} &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  return {
+    customerSubject: sanitizeEmailHeader(`We received your Creditor Academy request (${data.purpose})`),
+    teamSubject: sanitizeEmailHeader(`[Website Inquiry] ${data.purpose} — ${data.name}`),
+    customerHtml,
+    teamHtml,
+  };
+}
+
+/**
+ * Send customer copy email and team routing notification for website contact inquiries.
+ */
+export async function sendContactInquiryEmails(
+  data: ContactInquiryEmailData
+): Promise<void> {
+  const fromEmail = process.env.EMAIL_FROM || process.env.SMTP_USER || process.env.EMAIL_USER;
+  if (!fromEmail || !process.env.SMTP_HOST || !process.env.SMTP_PORT) {
+    console.warn("[EMAIL] SMTP not configured; skipping contact inquiry emails.");
+    return;
+  }
+
+  const transporter = getEmailTransporter();
+  const teamRecipients = getRoutingRecipients(data.purpose, data.counselor);
+  const { customerSubject, teamSubject, customerHtml, teamHtml } = buildContactInquiryEmails(data);
+
+  const tasks: Array<Promise<unknown>> = [
+    transporter.sendMail({
+      from: `"Creditor Academy" <${fromEmail}>`,
+      to: sanitizeEmailHeader(data.email),
+      subject: customerSubject,
+      html: customerHtml,
+    }),
+  ];
+
+  if (teamRecipients.length > 0) {
+    tasks.push(
+      transporter.sendMail({
+        from: `"Creditor Academy" <${fromEmail}>`,
+        to: teamRecipients.join(", "),
+        replyTo: sanitizeEmailHeader(data.email),
+        subject: teamSubject,
+        html: teamHtml,
+      })
+    );
+  } else {
+    console.warn(`[EMAIL] No routing recipients configured for purpose "${data.purpose}".`);
+  }
+
+  await Promise.allSettled(tasks);
+}
+
 

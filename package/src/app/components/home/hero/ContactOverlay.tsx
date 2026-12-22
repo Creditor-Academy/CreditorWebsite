@@ -1,85 +1,61 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { X, MessageSquare } from "lucide-react";
+import { X, Calendar } from "lucide-react";
 import GoogleSheetContactForm from "@/app/components/shared/GoogleSheetContactForm";
 
 interface HeroContactOverlayProps {
-    onClose?: () => void;
+  onClose?: () => void;
 }
 
 export default function HeroContactOverlay({ onClose }: HeroContactOverlayProps) {
-    // Fixed position card, always visible (controlled by parent mounting/unmounting)
-    return (
-        <div className="fixed right-4 md:right-10 top-24 md:top-20 z-[9999] max-w-[92vw] md:max-w-md w-full flex flex-col items-end">
+  return (
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs">
+      <motion.div
+        initial={{ opacity: 0, y: -16, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: -16, scale: 0.96 }}
+        transition={{ type: "spring", damping: 25, stiffness: 300 }}
+        className="pointer-events-auto w-full max-w-md bg-neutral-900/95 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_24px_60px_rgba(0,0,0,0.75)] relative z-[100]"
+      >
+        {/* Clean Header */}
+        <div className="relative px-6 py-5 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-[#0b4628]/60 to-transparent rounded-t-3xl">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#b91c1c] to-[#991b1b] border border-amber-300/40 flex items-center justify-center shrink-0">
+              <Calendar className="w-5 h-5 text-amber-200" />
+            </div>
+            <div>
+              <h3 className="text-white font-serif font-bold text-lg leading-tight">
+                Let&apos;s Connect
+              </h3>
+              <p className="text-xs text-slate-300">
+                Book a call or send a quick request
+              </p>
+            </div>
+          </div>
 
-            {/* Main Card */}
-            <motion.div
-                initial={{ opacity: 0, y: -20, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -20, scale: 0.95 }}
-                transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                className="pointer-events-auto w-full bg-neutral-900/95 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.6)] relative z-[100] mt-10 md:mt-0"
-            >
-                {/* Header */}
-                <div className="relative p-6 pt-7 pb-4 border-b border-white/10 flex items-center justify-between bg-gradient-to-b from-white/5 to-transparent rounded-t-3xl">
-                    {/* Decorative background glow */}
-                    <div className="absolute top-0 right-0 w-40 h-40 bg-blue-500/10 rounded-full blur-[50px] pointer-events-none -translate-y-1/2 translate-x-1/2" />
-
-                    {/* Close Button - Now Premium Dark and fully visible */}
-                    <button
-                        onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            onClose?.();
-                        }}
-                        className="absolute -top-3 -right-3 p-2.5 bg-neutral-800 hover:bg-neutral-700 rounded-full text-white shadow-2xl transition-all z-[110] border border-white/20 hover:scale-110 active:scale-95"
-                        aria-label="Close form"
-                    >
-                        <X className="w-5 h-5" />
-                    </button>
-
-                    <div className="flex items-center gap-4 relative z-10 w-full">
-                        {/* Main Icon */}
-                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-500/30 shrink-0 border border-white/10 group-hover:scale-105 transition-transform">
-                            <MessageSquare className="w-7 h-7 text-white fill-white/20" />
-                        </div>
-
-                        <div className="flex-1 min-w-0">
-                            <h3 className="text-white font-extrabold text-xl leading-none tracking-tight drop-shadow-md">
-                                Let's Connect
-                            </h3>
-
-                            {/* Phone Number Block */}
-                            <div className="flex items-center gap-2 mt-2">
-                                <div className="bg-green-500/20 p-1.5 rounded-full ring-1 ring-green-500/50 flex items-center justify-center">
-                                    <svg className="w-3.5 h-3.5 text-green-400 fill-current" viewBox="0 0 24 24">
-                                        <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 00-1.01.24l-1.57 1.97c-2.83-1.44-5.15-3.75-6.59-6.59l1.97-1.57c.3-.3.4-.69.24-1.01a11.96 11.96 0 00-.56-3.53C8.6 3.51 7.82 3 7 3H4a1 1 0 00-1 1c0 9.39 7.61 17 17 17a1 1 0 001-1v-3c0-.82-.51-1.6-1.38-1.99z" />
-                                    </svg>
-                                </div>
-                                <a href="tel:4254009246" className="text-white text-lg font-bold tracking-wide hover:text-green-400 transition-colors whitespace-nowrap drop-shadow-sm">
-                                    (425) 400-9246
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>      {/* No close button for standard hero view */}
-
-                {/* Content (Form) */}
-                <div className="p-4 bg-gradient-to-b from-transparent to-black/20">
-                    <div className="relative w-full max-h-[60vh] overflow-y-auto rounded-2xl p-1 custom-scrollbar">
-                        <GoogleSheetContactForm theme="dark" compact={true} />
-                    </div>
-                </div>
-
-                {/* Footer / Trust signal */}
-                <div className="px-6 py-3 bg-black/40 border-t border-white/5 text-center">
-                    <p className="text-[10px] text-white/30 uppercase tracking-widest font-semibold flex items-center justify-center gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                        Secure & Private
-                    </p>
-                </div>
-            </motion.div>
+          <button
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onClose?.();
+            }}
+            className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 transition-colors cursor-pointer"
+            aria-label="Close booking modal"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
-    );
+
+        {/* Clean Form Body */}
+        <div className="p-5 sm:p-6 max-h-[75vh] overflow-y-auto custom-scrollbar">
+          <GoogleSheetContactForm
+            theme="dark"
+            compact={true}
+            defaultPurpose="Meeting Request (Book a Call)"
+          />
+        </div>
+      </motion.div>
+    </div>
+  );
 }
