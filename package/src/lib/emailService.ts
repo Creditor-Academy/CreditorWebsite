@@ -661,37 +661,71 @@ export function buildContactInquiryEmails(data: ContactInquiryEmailData) {
   };
 }
 
-/**
- * Resolve dedicated SMTP configuration for the contact / booking inquiry form,
- * falling back to the shared SMTP_* environment variables when CONTACT_SMTP_*
- * overrides are not set. Keeps webinar SMTP (SMTP_USER / EMAIL_FROM) independent.
- */
-export function getContactSmtpConfig() {
-  const host = process.env.CONTACT_SMTP_HOST?.trim() || process.env.SMTP_HOST?.trim();
-  const rawPort = process.env.CONTACT_SMTP_PORT?.trim() || process.env.SMTP_PORT?.trim();
-  const parsedPort = rawPort ? parseInt(rawPort, 10) : undefined;
-  const port = parsedPort && !Number.isNaN(parsedPort) ? parsedPort : undefined;
-  const secureEnv =
-    process.env.CONTACT_SMTP_SECURE !== undefined && process.env.CONTACT_SMTP_SECURE.trim() !== ""
-      ? process.env.CONTACT_SMTP_SECURE.trim()
-      : process.env.SMTP_SECURE?.trim();
-  const secure = secureEnv === "true";
-  const user =
-    process.env.CONTACT_SMTP_USER?.trim() ||
-    process.env.SMTP_USER?.trim() ||
-    process.env.EMAIL_USER?.trim();
-  const pass =
-    process.env.CONTACT_SMTP_PASS?.trim() ||
-    process.env.SMTP_PASS?.trim() ||
-    process.env.EMAIL_PASSWORD?.trim();
-  const fromEmail =
-    process.env.CONTACT_EMAIL_FROM?.trim() ||
-    process.env.CONTACT_SMTP_USER?.trim() ||
-    process.env.EMAIL_FROM?.trim() ||
-    process.env.SMTP_USER?.trim() ||
-    process.env.EMAIL_USER?.trim();
+export interface ContactSmtpConfig {
+  host?: string;
+  port?: number;
+  secure: boolean;
+  user?: string;
+  pass?: string;
+  fromEmail?: string;
+  isDedicated: boolean;
+}
 
-  return { host, port, secure, user, pass, fromEmail };
+/**
+ * Resolve dedicated SMTP configuration for the contact / booking inquiry form.
+ *
+ * All-or-nothing isolation:
+ * - If any CONTACT_SMTP_* setting (host, port, secure, user, pass) is present,
+ *   use ONLY the CONTACT_SMTP_* values and never fall back any missing field to
+ *   shared/webinar SMTP_* variables.
+ * - Only when none of CONTACT_SMTP_* are set, fall back to shared SMTP_* vars.
+ */
+export function getContactSmtpConfig(): ContactSmtpConfig {
+  const contactHost = process.env.CONTACT_SMTP_HOST?.trim() || undefined;
+  const contactPortRaw = process.env.CONTACT_SMTP_PORT?.trim() || undefined;
+  const contactSecureRaw = process.env.CONTACT_SMTP_SECURE?.trim() || undefined;
+  const contactUser = process.env.CONTACT_SMTP_USER?.trim() || undefined;
+  const contactPass = process.env.CONTACT_SMTP_PASS?.trim() || undefined;
+  const contactFrom = process.env.CONTACT_EMAIL_FROM?.trim() || undefined;
+
+  const hasDedicatedContactSmtp = Boolean(
+    contactHost || contactPortRaw || contactSecureRaw || contactUser || contactPass
+  );
+
+  if (hasDedicatedContactSmtp) {
+    const parsedPort = contactPortRaw ? parseInt(contactPortRaw, 10) : undefined;
+    const port = parsedPort && !Number.isNaN(parsedPort) ? parsedPort : undefined;
+    return {
+      host: contactHost,
+      port,
+      secure: contactSecureRaw === "true",
+      user: contactUser,
+      pass: contactPass,
+      fromEmail: contactFrom || contactUser,
+      isDedicated: true,
+    };
+  }
+
+  const sharedHost = process.env.SMTP_HOST?.trim() || undefined;
+  const sharedPortRaw = process.env.SMTP_PORT?.trim() || undefined;
+  const parsedSharedPort = sharedPortRaw ? parseInt(sharedPortRaw, 10) : undefined;
+  const port =
+    parsedSharedPort && !Number.isNaN(parsedSharedPort) ? parsedSharedPort : undefined;
+  const user =
+    process.env.SMTP_USER?.trim() || process.env.EMAIL_USER?.trim() || undefined;
+  const pass =
+    process.env.SMTP_PASS?.trim() || process.env.EMAIL_PASSWORD?.trim() || undefined;
+  const fromEmail = contactFrom || process.env.EMAIL_FROM?.trim() || user;
+
+  return {
+    host: sharedHost,
+    port,
+    secure: process.env.SMTP_SECURE?.trim() === "true",
+    user,
+    pass,
+    fromEmail,
+    isDedicated: false,
+  };
 }
 
 /**
@@ -701,8 +735,29 @@ export async function sendContactInquiryEmails(
   data: ContactInquiryEmailData
 ): Promise<void> {
   const smtpConfig = getContactSmtpConfig();
-  if (!smtpConfig.fromEmail || !smtpConfig.host || !smtpConfig.port || !smtpConfig.user || !smtpConfig.pass) {
-    console.warn("[EMAIL] Contact SMTP not configured; skipping contact inquiry emails.");
+  const missingFields: string[] = [];
+  if (!smtpConfig.host) {
+    missingFields.push(smtpConfig.isDedicated ? "CONTACT_SMTP_HOST" : "SMTP_HOST");
+  }
+  if (!smtpConfig.port) {
+    missingFields.push(smtpConfig.isDedicated ? "CONTACT_SMTP_PORT" : "SMTP_PORT");
+  }
+  if (!smtpConfig.user) {
+    missingFields.push(smtpConfig.isDedicated ? "CONTACT_SMTP_USER" : "SMTP_USER");
+  }
+  if (!smtpConfig.pass) {
+    missingFields.push(smtpConfig.isDedicated ? "CONTACT_SMTP_PASS" : "SMTP_PASS");
+  }
+  if (!smtpConfig.fromEmail) {
+    missingFields.push(smtpConfig.isDedicated ? "CONTACT_EMAIL_FROM" : "EMAIL_FROM");
+  }
+
+  if (missingFields.length > 0) {
+    console.warn(
+      `[EMAIL] ${
+        smtpConfig.isDedicated ? "Partial CONTACT_SMTP_*" : "SMTP"
+      } config missing (${missingFields.join(", ")}); skipping contact inquiry emails.`
+    );
     return;
   }
 

@@ -9,6 +9,7 @@ import {
   buildContactInquiryEmails,
   getContactSmtpConfig,
   getRoutingRecipients,
+  sendContactInquiryEmails,
 } from "../src/lib/emailService";
 import {
   FIELD_LIMITS,
@@ -287,7 +288,7 @@ test("12. Gmail payment lookup removed and sensitive payment replies never auto-
   assert.deepEqual(getRoutingRecipients("eBook / Free Trial Request"), []);
 });
 
-test("13. Contact booking SMTP overrides stay separate from webinar SMTP with safe fallback", () => {
+test("13. Contact booking SMTP config is all-or-nothing and falls back only when unset", async () => {
   const prev = {
     SMTP_HOST: process.env.SMTP_HOST,
     SMTP_PORT: process.env.SMTP_PORT,
@@ -295,37 +296,105 @@ test("13. Contact booking SMTP overrides stay separate from webinar SMTP with sa
     SMTP_USER: process.env.SMTP_USER,
     SMTP_PASS: process.env.SMTP_PASS,
     EMAIL_FROM: process.env.EMAIL_FROM,
+    CONTACT_SMTP_HOST: process.env.CONTACT_SMTP_HOST,
+    CONTACT_SMTP_PORT: process.env.CONTACT_SMTP_PORT,
+    CONTACT_SMTP_SECURE: process.env.CONTACT_SMTP_SECURE,
     CONTACT_SMTP_USER: process.env.CONTACT_SMTP_USER,
     CONTACT_SMTP_PASS: process.env.CONTACT_SMTP_PASS,
     CONTACT_EMAIL_FROM: process.env.CONTACT_EMAIL_FROM,
   };
 
-  try {
-    process.env.SMTP_HOST = "smtp.gmail.com";
-    process.env.SMTP_PORT = "587";
-    process.env.SMTP_SECURE = "false";
-    process.env.SMTP_USER = "webinar-sender@example.com";
-    process.env.SMTP_PASS = "webinar-pass";
-    process.env.EMAIL_FROM = "noreply@example.com";
+  const clearContactSmtpEnv = () => {
+    delete process.env.CONTACT_SMTP_HOST;
+    delete process.env.CONTACT_SMTP_PORT;
+    delete process.env.CONTACT_SMTP_SECURE;
     delete process.env.CONTACT_SMTP_USER;
     delete process.env.CONTACT_SMTP_PASS;
     delete process.env.CONTACT_EMAIL_FROM;
+  };
 
+  try {
+    process.env.SMTP_HOST = "smtp.webinar.example.com";
+    process.env.SMTP_PORT = "465";
+    process.env.SMTP_SECURE = "true";
+    process.env.SMTP_USER = "webinar-sender@example.com";
+    process.env.SMTP_PASS = "webinar-pass";
+    process.env.EMAIL_FROM = "noreply@example.com";
+    clearContactSmtpEnv();
+
+    // 1) Webinar-only: none of CONTACT_SMTP_* set -> falls back to shared SMTP_*
     const fallback = getContactSmtpConfig();
+    assert.equal(fallback.isDedicated, false);
+    assert.equal(fallback.host, "smtp.webinar.example.com");
+    assert.equal(fallback.port, 465);
+    assert.equal(fallback.secure, true);
     assert.equal(fallback.user, "webinar-sender@example.com");
     assert.equal(fallback.pass, "webinar-pass");
     assert.equal(fallback.fromEmail, "noreply@example.com");
 
+    // 2) Full CONTACT_SMTP_* set -> strictly uses only CONTACT_SMTP_*
+    process.env.CONTACT_SMTP_HOST = "smtp.booking.example.com";
+    process.env.CONTACT_SMTP_PORT = "587";
+    process.env.CONTACT_SMTP_SECURE = "false";
     process.env.CONTACT_SMTP_USER = "booking-sender@example.com";
     process.env.CONTACT_SMTP_PASS = "booking-pass";
     process.env.CONTACT_EMAIL_FROM = "booking-sender@example.com";
 
     const isolated = getContactSmtpConfig();
-    assert.equal(isolated.host, "smtp.gmail.com");
+    assert.equal(isolated.isDedicated, true);
+    assert.equal(isolated.host, "smtp.booking.example.com");
     assert.equal(isolated.port, 587);
+    assert.equal(isolated.secure, false);
     assert.equal(isolated.user, "booking-sender@example.com");
     assert.equal(isolated.pass, "booking-pass");
     assert.equal(isolated.fromEmail, "booking-sender@example.com");
+
+    // 3) Partial case A: CONTACT_SMTP_HOST set without user/pass/port -> never inherits webinar SMTP_*
+    clearContactSmtpEnv();
+    process.env.CONTACT_SMTP_HOST = "smtp.booking.example.com";
+
+    const partialHostOnly = getContactSmtpConfig();
+    assert.equal(partialHostOnly.isDedicated, true);
+    assert.equal(partialHostOnly.host, "smtp.booking.example.com");
+    assert.equal(partialHostOnly.port, undefined);
+    assert.equal(partialHostOnly.secure, false);
+    assert.equal(partialHostOnly.user, undefined);
+    assert.equal(partialHostOnly.pass, undefined);
+    assert.equal(partialHostOnly.fromEmail, undefined);
+
+    // 4) Partial case B: CONTACT_SMTP_HOST + USER set without PASS -> never pairs with webinar SMTP_PASS
+    clearContactSmtpEnv();
+    process.env.CONTACT_SMTP_HOST = "smtp.booking.example.com";
+    process.env.CONTACT_SMTP_PORT = "587";
+    process.env.CONTACT_SMTP_USER = "booking-sender@example.com";
+
+    const partialMissingPass = getContactSmtpConfig();
+    assert.equal(partialMissingPass.isDedicated, true);
+    assert.equal(partialMissingPass.user, "booking-sender@example.com");
+    assert.equal(partialMissingPass.pass, undefined);
+
+    // Verify sendContactInquiryEmails warns and skips sending on partial CONTACT_SMTP_*
+    const originalWarn = console.warn;
+    const warnings: string[] = [];
+    console.warn = (...args: unknown[]) => {
+      warnings.push(args.map(String).join(" "));
+    };
+    try {
+      await sendContactInquiryEmails({
+        name: "Test User",
+        email: "user@example.com",
+        phone: "+1 425 400 9246",
+        purpose: "General Query",
+        assignedTeam: "Support",
+        bookingLinks: COUNSELOR_BOOKING_LINKS,
+      });
+    } finally {
+      console.warn = originalWarn;
+    }
+
+    assert.equal(warnings.length, 1);
+    assert.ok(warnings[0].includes("Partial CONTACT_SMTP_*"));
+    assert.ok(warnings[0].includes("CONTACT_SMTP_PASS"));
   } finally {
     for (const [k, v] of Object.entries(prev)) {
       if (v === undefined) delete process.env[k];
