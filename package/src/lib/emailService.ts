@@ -71,16 +71,26 @@ interface TeamNotificationData {
   sessionType?: "live" | "pre-recorded"; // Type of session
 }
 
+interface SmtpOverrides {
+  host?: string;
+  port?: number;
+  secure?: boolean;
+  user?: string;
+  pass?: string;
+}
+
 /**
  * Get the email transporter configured from environment variables
  * Optimized for Gmail SMTP with proper connection settings
  */
-function getEmailTransporter() {
-  const host = process.env.SMTP_HOST;
-  const port = process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT) : undefined;
-  const secure = process.env.SMTP_SECURE === "true"; // true for 465, false for other ports
-  const user = process.env.SMTP_USER || process.env.EMAIL_USER;
-  const pass = process.env.SMTP_PASS || process.env.EMAIL_PASSWORD;
+function getEmailTransporter(overrides?: SmtpOverrides) {
+  const host = overrides?.host ?? process.env.SMTP_HOST;
+  const port =
+    overrides?.port ??
+    (process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT, 10) : undefined);
+  const secure = overrides?.secure ?? process.env.SMTP_SECURE === "true"; // true for 465, false for other ports
+  const user = overrides?.user ?? (process.env.SMTP_USER || process.env.EMAIL_USER);
+  const pass = overrides?.pass ?? (process.env.SMTP_PASS || process.env.EMAIL_PASSWORD);
 
   if (!host) {
     throw new Error("SMTP_HOST is not configured. Please set SMTP_HOST in environment variables.");
@@ -651,25 +661,113 @@ export function buildContactInquiryEmails(data: ContactInquiryEmailData) {
   };
 }
 
+export interface ContactSmtpConfig {
+  host?: string;
+  port?: number;
+  secure: boolean;
+  user?: string;
+  pass?: string;
+  fromEmail?: string;
+  isDedicated: boolean;
+}
+
+/**
+ * Resolve dedicated SMTP configuration for the contact / booking inquiry form.
+ *
+ * All-or-nothing isolation:
+ * - If any CONTACT_SMTP_* setting (host, port, secure, user, pass) is present,
+ *   use ONLY the CONTACT_SMTP_* values and never fall back any missing field to
+ *   shared/webinar SMTP_* variables.
+ * - Only when none of CONTACT_SMTP_* are set, fall back to shared SMTP_* vars.
+ */
+export function getContactSmtpConfig(): ContactSmtpConfig {
+  const contactHost = process.env.CONTACT_SMTP_HOST?.trim() || undefined;
+  const contactPortRaw = process.env.CONTACT_SMTP_PORT?.trim() || undefined;
+  const contactSecureRaw = process.env.CONTACT_SMTP_SECURE?.trim() || undefined;
+  const contactUser = process.env.CONTACT_SMTP_USER?.trim() || undefined;
+  const contactPass = process.env.CONTACT_SMTP_PASS?.trim() || undefined;
+  const contactFrom = process.env.CONTACT_EMAIL_FROM?.trim() || undefined;
+
+  const hasDedicatedContactSmtp = Boolean(
+    contactHost || contactPortRaw || contactSecureRaw || contactUser || contactPass
+  );
+
+  if (hasDedicatedContactSmtp) {
+    const parsedPort = contactPortRaw ? parseInt(contactPortRaw, 10) : undefined;
+    const port = parsedPort && !Number.isNaN(parsedPort) ? parsedPort : undefined;
+    return {
+      host: contactHost,
+      port,
+      secure: contactSecureRaw === "true",
+      user: contactUser,
+      pass: contactPass,
+      fromEmail: contactFrom || contactUser,
+      isDedicated: true,
+    };
+  }
+
+  const sharedHost = process.env.SMTP_HOST?.trim() || undefined;
+  const sharedPortRaw = process.env.SMTP_PORT?.trim() || undefined;
+  const parsedSharedPort = sharedPortRaw ? parseInt(sharedPortRaw, 10) : undefined;
+  const port =
+    parsedSharedPort && !Number.isNaN(parsedSharedPort) ? parsedSharedPort : undefined;
+  const user =
+    process.env.SMTP_USER?.trim() || process.env.EMAIL_USER?.trim() || undefined;
+  const pass =
+    process.env.SMTP_PASS?.trim() || process.env.EMAIL_PASSWORD?.trim() || undefined;
+  const fromEmail = contactFrom || process.env.EMAIL_FROM?.trim() || user;
+
+  return {
+    host: sharedHost,
+    port,
+    secure: process.env.SMTP_SECURE?.trim() === "true",
+    user,
+    pass,
+    fromEmail,
+    isDedicated: false,
+  };
+}
+
 /**
  * Send customer copy email and team routing notification for website contact inquiries.
  */
 export async function sendContactInquiryEmails(
   data: ContactInquiryEmailData
 ): Promise<void> {
-  const fromEmail = process.env.EMAIL_FROM || process.env.SMTP_USER || process.env.EMAIL_USER;
-  if (!fromEmail || !process.env.SMTP_HOST || !process.env.SMTP_PORT) {
-    console.warn("[EMAIL] SMTP not configured; skipping contact inquiry emails.");
+  const smtpConfig = getContactSmtpConfig();
+  const missingFields: string[] = [];
+  if (!smtpConfig.host) {
+    missingFields.push(smtpConfig.isDedicated ? "CONTACT_SMTP_HOST" : "SMTP_HOST");
+  }
+  if (!smtpConfig.port) {
+    missingFields.push(smtpConfig.isDedicated ? "CONTACT_SMTP_PORT" : "SMTP_PORT");
+  }
+  if (!smtpConfig.user) {
+    missingFields.push(smtpConfig.isDedicated ? "CONTACT_SMTP_USER" : "SMTP_USER");
+  }
+  if (!smtpConfig.pass) {
+    missingFields.push(smtpConfig.isDedicated ? "CONTACT_SMTP_PASS" : "SMTP_PASS");
+  }
+  if (!smtpConfig.fromEmail) {
+    missingFields.push(smtpConfig.isDedicated ? "CONTACT_EMAIL_FROM" : "EMAIL_FROM");
+  }
+
+  if (missingFields.length > 0) {
+    console.warn(
+      `[EMAIL] ${
+        smtpConfig.isDedicated ? "Partial CONTACT_SMTP_*" : "SMTP"
+      } config missing (${missingFields.join(", ")}); skipping contact inquiry emails.`
+    );
     return;
   }
 
-  const transporter = getEmailTransporter();
+  const transporter = getEmailTransporter(smtpConfig);
   const teamRecipients = getRoutingRecipients(data.purpose, data.counselor);
   const { customerSubject, teamSubject, customerHtml, teamHtml } = buildContactInquiryEmails(data);
 
   const tasks: Array<Promise<unknown>> = [
     transporter.sendMail({
-      from: `"Creditor Academy" <${fromEmail}>`,
+      from: `"Creditor Academy" <${smtpConfig.fromEmail}>`,
       to: sanitizeEmailHeader(data.email),
       subject: customerSubject,
       html: customerHtml,
@@ -679,7 +777,7 @@ export async function sendContactInquiryEmails(
   if (teamRecipients.length > 0) {
     tasks.push(
       transporter.sendMail({
-        from: `"Creditor Academy" <${fromEmail}>`,
+        from: `"Creditor Academy" <${smtpConfig.fromEmail}>`,
         to: teamRecipients.join(", "),
         replyTo: sanitizeEmailHeader(data.email),
         subject: teamSubject,
