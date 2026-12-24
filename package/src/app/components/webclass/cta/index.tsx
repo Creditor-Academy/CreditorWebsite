@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { openWebinarRegistration } from "@/app/lib/openWebinarRegistration";
 import { ArrowRight, Users } from "lucide-react";
 
@@ -207,6 +208,27 @@ export default function CTASection() {
             >
               Limited seats available for the upcoming live webclass.
             </p>
+
+            <nav
+              aria-label="Explore Creditor Academy programs"
+              className="mt-5 pt-4 border-t border-slate-200/80 w-full flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs sm:text-sm text-slate-600"
+            >
+              <Link href="/become-private" className="text-blue-700 hover:underline font-medium">
+                Become Private
+              </Link>
+              <span aria-hidden="true" className="text-slate-300">&bull;</span>
+              <Link href="/operate-private" className="text-blue-700 hover:underline font-medium">
+                Operate Private
+              </Link>
+              <span aria-hidden="true" className="text-slate-300">&bull;</span>
+              <Link href="/financial-freedom" className="text-blue-700 hover:underline font-medium">
+                Financial Freedom
+              </Link>
+              <span aria-hidden="true" className="text-slate-300">&bull;</span>
+              <Link href="/masterclass-membership" className="text-blue-700 hover:underline font-medium">
+                Masterclass Membership
+              </Link>
+            </nav>
 
 
           </div>

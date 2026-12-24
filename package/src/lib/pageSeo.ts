@@ -687,10 +687,19 @@ const PAGE_SEO: Record<string, PageSeoEntry> = {
     keywords: ["sell tradelines", "list tradelines", "tradeline seller", "tradeline exchange", "creditor academy"],
   },
   "/webinar": {
-    title: "Free Webinar: Become & Operate Private | Creditor Academy",
+    title: "Free Creditor Academy Webinar | Become & Operate Private",
     description:
-      "Join the free Creditor Academy webinar: learn the framework for business trusts, asset protection and private-arrangement topics.",
-    keywords: ["free webinar", "become and operate private", "creditor academy webinar", "private-arrangement topics webinar", "creditor academy"],
+      "Join PaulMichael Rowland in Creditor Academy's free 45-minute webinar covering Become Private, Operate Private, asset protection, and financial freedom.",
+    keywords: [
+      "free webinar",
+      "creditor academy webinar",
+      "become private",
+      "operate private",
+      "financial freedom",
+      "paulmichael rowland",
+      "asset protection",
+      "business structuring",
+    ],
   },
   "/webinar-registration": {
     title: "Free Webinar Registration | Creditor Academy",

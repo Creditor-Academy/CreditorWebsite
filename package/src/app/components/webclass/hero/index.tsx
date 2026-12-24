@@ -492,14 +492,14 @@ export default function WebclassSection() {
             />
           </div>
 
-          {/* H1 Eyebrow */}
-<h1 className="wc-eyebrow">
+          {/* Eyebrow */}
+<p className="wc-eyebrow">
   <span className="bg-red-500 text-white px-2 py-2 md:mb-4 rounded-md font-bold">
     FREE
   </span>{" "}
   <span className="wc-eyebrow">WEBCLASS</span>
-</h1>
-          {/* H2 Headline */}
+</p>
+          {/* H1 Headline */}
           <h1 className="wc-headline">
             Learn 3 core pillars of<br />
             <span className="wc-headline-accent">Creditor Academy</span>
@@ -590,7 +590,7 @@ export default function WebclassSection() {
           <div className="wc-right-image-wrap">
             <Image
               src="https://res.cloudinary.com/dlndnmuq1/image/upload/v1768883348/creditor-website-assets/images/avatar/paul2.webp"
-              alt="PaulMichael Rowland"
+              alt="PaulMichael Rowland, Founder of Creditor Academy"
               fill
               style={{ objectFit: "cover", objectPosition: "center top" }}
               priority
@@ -638,7 +638,7 @@ export default function WebclassSection() {
                 <div className="modal-icon flex items-center justify-center">
                   <Image
                     src={"https://res.cloudinary.com/dlndnmuq1/image/upload/v1768883706/creditor-website-assets/images/logo/logo_roadmap.png"}
-                    alt="Logo"
+                    alt="Creditor Academy"
                     width={80}
                     height={60}
                     className="w-20 h-15 object-contain"
@@ -718,7 +718,7 @@ export default function WebclassSection() {
 
                               {/* Text */}
                               <div className="form-course-card-body">
-                                <h4 className="form-course-title">{course.name}</h4>
+                                <h3 className="form-course-title">{course.name}</h3>
                                 <p className="form-course-desc">{course.description}</p>
                               </div>
 
