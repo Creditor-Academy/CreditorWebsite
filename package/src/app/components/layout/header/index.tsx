@@ -77,7 +77,7 @@ export default function Header() {
   };
 
   // Sleek, reduced font-weight per user request (font-medium instead of bold/thick)
-  const navLinkClass = `px-3 py-2 rounded-xl text-sm font-medium transition-all duration-200 select-none ${sticky
+  const navLinkClass = `whitespace-nowrap px-2 xl:px-3 py-2 rounded-xl text-[13px] xl:text-sm font-medium transition-all duration-200 select-none ${sticky
     ? "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
     : "text-white/95 hover:text-white hover:bg-white/10"
     }`;
@@ -103,7 +103,7 @@ export default function Header() {
           </div>
 
           {/* DESKTOP MENU - Reduced font weight & working hover dropdowns */}
-          <div className="hidden lg:flex items-center gap-1 xl:gap-2">
+          <div className="hidden lg:flex items-center gap-0.5 xl:gap-1.5">
             {/* 1. Masterclass */}
             <Link href="/masterclass-membership" className={navLinkClass}>
               Masterclass
@@ -227,17 +227,17 @@ export default function Header() {
           </div>
 
           {/* RIGHT ACTION BUTTONS: Sign Up (Amber) & Sign In (Indigo) matching Image 8 & 9 */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <Link
               href="https://creditor-academy.lmsathena.com/signup"
-              className="hidden sm:inline-flex items-center justify-center px-4 sm:px-5 py-2 rounded-xl bg-[#f59e0b] hover:bg-[#d97706] text-slate-950 font-semibold text-sm transition-all duration-200 shadow-sm active:scale-[0.98]"
+              className="hidden sm:inline-flex items-center justify-center whitespace-nowrap px-3.5 xl:px-5 py-2 rounded-xl bg-[#f59e0b] hover:bg-[#d97706] text-slate-950 font-semibold text-xs xl:text-sm transition-all duration-200 shadow-sm active:scale-[0.98]"
             >
               Sign Up
             </Link>
 
             <Link
               href="https://creditor-academy.lmsathena.com/login"
-              className="hidden sm:inline-flex items-center justify-center px-4 sm:px-5 py-2 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white font-semibold text-sm transition-all duration-200 shadow-sm active:scale-[0.98]"
+              className="hidden sm:inline-flex items-center justify-center whitespace-nowrap px-3.5 xl:px-5 py-2 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white font-semibold text-xs xl:text-sm transition-all duration-200 shadow-sm active:scale-[0.98]"
             >
               Sign In
             </Link>
@@ -266,7 +266,7 @@ export default function Header() {
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm">
           <div
             ref={menuRef}
-            className="fixed right-0 top-0 h-screen w-full sm:w-96 bg-white border-l border-slate-100 shadow-2xl p-6 flex flex-col justify-between overflow-y-auto"
+            className="fixed right-0 top-0 h-dvh w-full sm:w-96 bg-white border-l border-slate-100 shadow-2xl p-6 flex flex-col justify-between overflow-y-auto"
           >
             <div>
               <div className="flex justify-between items-center mb-6 pb-4 border-b border-slate-100">

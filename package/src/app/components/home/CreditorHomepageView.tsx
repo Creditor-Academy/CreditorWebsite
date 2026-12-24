@@ -98,7 +98,7 @@ export default function CreditorHomepageView() {
       {/* 12. Contact & Let's Build Your Next Step */}
       <div className="relative">
         {holidayActive && (
-          <ChristmasTreeWithGifts className="hidden lg:block absolute bottom-3 right-6 w-24 h-28 opacity-95 z-10 drop-shadow-md" />
+          <ChristmasTreeWithGifts className="hidden lg:block absolute bottom-2 right-3 xl:bottom-3 xl:right-6 w-16 h-20 xl:w-24 xl:h-28 opacity-95 z-10 drop-shadow-md" />
         )}
         <ContactSection />
       </div>

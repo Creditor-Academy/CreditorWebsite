@@ -167,8 +167,8 @@ const HeroSection = () => {
         {holidayActive && (
           <>
             <SubtleSnowfall />
-            <FestiveRibbonCorner className="hidden lg:block absolute top-14 left-0 w-52 h-40 opacity-90 z-10" />
-            <FestiveRibbonCorner className="hidden lg:block absolute top-14 right-0 w-52 h-40 opacity-90 z-10" flipX />
+            <FestiveRibbonCorner className="hidden lg:block absolute top-24 left-0 w-24 h-20 xl:top-20 xl:w-36 xl:h-28 2xl:w-52 2xl:h-40 opacity-90 z-10" />
+            <FestiveRibbonCorner className="hidden lg:block absolute top-24 right-0 w-24 h-20 xl:top-20 xl:w-36 xl:h-28 2xl:w-52 2xl:h-40 opacity-90 z-10" flipX />
           </>
         )}
 
@@ -183,7 +183,7 @@ const HeroSection = () => {
       </div>
 
       {/* TYPOGRAPHY & CTA LAYOUT CONTAINER */}
-      <div className="relative z-20 w-full max-w-7xl mx-auto px-6 sm:px-12 lg:px-16 pt-24 pb-14 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-18 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-10 lg:gap-12">
+      <div className="relative z-20 w-full max-w-7xl mx-auto px-5 sm:px-10 lg:px-12 xl:px-16 pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-18 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 lg:gap-8 xl:gap-12">
         <div className="max-w-2xl text-left flex flex-col items-start backdrop-blur-[2px] lg:backdrop-blur-none p-4 lg:p-0 rounded-2xl">
           {/* Premium Eyebrow Flag */}
           <motion.div
@@ -285,10 +285,10 @@ const HeroSection = () => {
             {/* Primary Action Button */}
             <Link
               href="#masterclass-plan"
-              className={`group relative inline-flex items-center justify-between gap-6 ${thanksgiving ? "bg-[#FFF7E9] text-[#69452F] hover:shadow-[0_0_35px_rgba(232,184,92,0.45)]" : "bg-white text-[#020617] hover:shadow-[0_0_35px_rgba(56,189,248,0.4)]"} font-bold text-[11px] uppercase tracking-[0.2em] rounded-full pl-7 pr-2.5 py-2.5 shadow-[0_10px_30px_rgba(2,6,23,0.3)] transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0`}
+              className={`group relative inline-flex items-center justify-between gap-4 sm:gap-6 whitespace-nowrap ${thanksgiving ? "bg-[#FFF7E9] text-[#69452F] hover:shadow-[0_0_35px_rgba(232,184,92,0.45)]" : "bg-white text-[#020617] hover:shadow-[0_0_35px_rgba(56,189,248,0.4)]"} font-bold text-[11px] uppercase tracking-[0.2em] rounded-full pl-6 sm:pl-7 pr-2.5 py-2.5 shadow-[0_10px_30px_rgba(2,6,23,0.3)] transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0`}
             >
               <span>Join Membership</span>
-              <span className={`w-9 h-9 rounded-full ${thanksgiving ? "bg-[#B85C32] group-hover:bg-[#D99438]" : "bg-[#020617] group-hover:bg-sky-500"} text-white flex items-center justify-center transition-all duration-300 group-hover:rotate-45`}>
+              <span className={`w-9 h-9 rounded-full shrink-0 ${thanksgiving ? "bg-[#B85C32] group-hover:bg-[#D99438]" : "bg-[#020617] group-hover:bg-sky-500"} text-white flex items-center justify-center transition-all duration-300 group-hover:rotate-45`}>
                 <svg
                   width="14"
                   height="14"
@@ -306,7 +306,7 @@ const HeroSection = () => {
             {/* Secondary Action Button - Highlighted */}
             <Link
               href="/webinar"
-              className={`inline-flex items-center justify-center gap-3 px-7 py-3.5 rounded-full ${
+              className={`inline-flex items-center justify-center gap-3 whitespace-nowrap px-6 sm:px-7 py-3.5 rounded-full ${
                 thanksgiving
                   ? "bg-[#B85C32] hover:bg-[#a04e28] text-white border border-[#E8B85C]/50 shadow-[0_8px_25px_rgba(184,92,50,0.4)]"
                   : "bg-gradient-to-r from-[#026fe2] to-[#0090ff] hover:from-[#025ec0] hover:to-[#007cdb] text-white border border-sky-300/40 shadow-[0_8px_25px_rgba(2,111,226,0.45)] hover:shadow-[0_12px_30px_rgba(2,111,226,0.6)]"
@@ -327,10 +327,10 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="relative w-full max-w-[440px] lg:w-[435px] shrink-0 self-center lg:self-end"
+            className="relative w-full max-w-[440px] lg:w-[395px] xl:w-[435px] shrink-0 self-center lg:self-end mt-4 sm:mt-0"
           >
             {/* Peeking Santa on top-right of the Holiday Card */}
-            <SantaPeekingAccent className="hidden sm:block absolute -top-12 right-5 w-20 h-18 z-20 drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)]" />
+            <SantaPeekingAccent className="absolute -top-9 sm:-top-12 right-4 sm:right-5 w-14 h-12 sm:w-20 sm:h-18 z-20 drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)]" />
             <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b4729] via-[#0d5431] to-[#062917] border border-amber-300/45 ring-1 ring-amber-200/20 shadow-[0_28px_70px_rgba(0,0,0,0.6)] p-6 sm:p-7">
               {/* Curved Fairy Lights Wire + Warm Glowing Bulbs */}
               <svg className="pointer-events-none absolute top-0 inset-x-0 w-full h-8 opacity-80" viewBox="0 0 440 32" fill="none" preserveAspectRatio="none" aria-hidden="true">
@@ -365,7 +365,7 @@ const HeroSection = () => {
               </svg>
 
               {/* Card Content Row: Heading + Dynamic Calendar */}
-              <div className="relative z-10 flex items-center justify-between gap-4 pt-4">
+              <div className="relative z-10 flex flex-col min-[430px]:flex-row min-[430px]:items-center min-[430px]:justify-between gap-4 pt-3 sm:pt-4">
                 <div className="flex-1 min-w-0">
                   <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-200/95 mb-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse" />
@@ -381,7 +381,7 @@ const HeroSection = () => {
 
                 {/* Mini Dynamic Calendar Visual */}
                 {calendarData && (
-                  <div className="shrink-0 w-36 sm:w-40 rounded-xl overflow-hidden bg-[#fdf8ec] text-slate-800 shadow-xl border border-amber-200/90 rotate-2">
+                  <div className="shrink-0 w-44 min-[430px]:w-36 sm:w-40 self-center min-[430px]:self-auto rounded-xl overflow-hidden bg-[#fdf8ec] text-slate-800 shadow-xl border border-amber-200/90 rotate-2">
                     <div className="bg-gradient-to-r from-[#b91c1c] to-[#991b1b] text-white text-[9px] font-bold tracking-widest uppercase text-center py-1.5">
                       {calendarData.monthLabel}
                     </div>
