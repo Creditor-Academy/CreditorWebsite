@@ -153,7 +153,7 @@ function PrivateTeaser() {
             }`}
           >
             <Link
-              href="/contact"
+              href="/contact-us"
               className="inline-block px-8 md:px-12 py-3 md:py-4 text-sm sm:text-base md:text-lg font-bold text-white bg-primary hover:bg-primary/90 dark:bg-primary dark:hover:bg-primary/90 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl tracking-wider uppercase"
               aria-label="Know More"
             >

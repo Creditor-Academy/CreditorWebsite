@@ -251,7 +251,7 @@ export default function Pricing() {
 
         <div className="mt-12 text-center text-sm text-slate-500 dark:text-slate-400">
           <span>Have questions? </span>
-          <a href="/contact" className="text-blue-600 dark:text-blue-400 underline">
+          <a href="/contact-us" className="text-blue-600 dark:text-blue-400 underline">
             Contact sales
           </a>
           <span className="mx-2">·</span>
