@@ -16,7 +16,7 @@ const InstructorSection = () => {
             <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-yellow-400 z-10">
               <Image
                 src="https://res.cloudinary.com/dlndnmuq1/image/upload/v1768883348/creditor-website-assets/images/avatar/paul2.webp"
-                alt="PaulMichael Rowland"
+                alt="PaulMichael Rowland, Founder of Creditor Academy"
                 width={600}
                 height={700}
                 className="
@@ -63,14 +63,14 @@ const InstructorSection = () => {
             z-20
             ">
 
-              <h3 className="
+              <p className="
               font-bold
               text-slate-900
               text-sm
               sm:text-base
               ">
                 PaulMichael Rowland
-              </h3>
+              </p>
 
               <p className="
               text-xs
@@ -97,7 +97,7 @@ const InstructorSection = () => {
           ">
 
 
-            <h3 className="
+            <p className="
             text-sm
             uppercase
             tracking-[3px]
@@ -106,7 +106,7 @@ const InstructorSection = () => {
             mb-4
             ">
               Meet Your Instructor
-            </h3>
+            </p>
 
 
             <h2 className="
