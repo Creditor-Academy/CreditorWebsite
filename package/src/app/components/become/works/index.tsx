@@ -337,7 +337,7 @@ export default function PricingRedesign() {
 
         {/* Simple Footer Links */}
         <div className="mt-8 flex justify-center gap-6 text-xs font-medium text-slate-400">
-          <a href="/contact" className="hover:text-blue-600 hover:underline">
+          <a href="/contact-us" className="hover:text-blue-600 hover:underline">
             Contact Academic Support
           </a>
           <span>•</span>

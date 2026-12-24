@@ -79,7 +79,7 @@ export default function FAQSection() {
               </p>
 
               <Link
-                href="/contact"
+                href="/contact-us"
                 className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#026fe2] hover:text-[#025ec0] transition-colors group"
               >
                 <span>Contact Admissions</span>
