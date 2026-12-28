@@ -375,7 +375,7 @@ const PAGE_SEO: Record<string, PageSeoEntry> = {
     keywords: ["masterclass step 3", "creditor academy masterclass", "financial education", "private wealth", "street smart training", "creditor academy"],
   },
   "/masterclass-membership": {
-    title: "Masterclass Membership: Courses & Classes | Creditor Academy",
+    title: "Masterclass Membership: $69/Month | Creditor Academy",
     description:
       "Become a Creditor Academy member: unlock premium courses, daily live masterclasses and a private community focused on financial freedom.",
     keywords: ["masterclass membership", "creditor academy membership", "join creditor academy", "online financial courses", "creditor academy"],
