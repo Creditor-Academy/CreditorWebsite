@@ -1,5 +1,20 @@
 import type { NextConfig } from "next";
 
+// Posts that were linked but never written, plus two that were replaced by a
+// new post on 11 July 2026. Each goes to the closest page that exists.
+const RETIRED_JOURNAL_SLUGS: Record<string, string> = {
+  "tradelines-credit-score-boost": "/services/tradeline-exchange/resources/what-is-tradeline",
+  "tradeline-limits-comparison": "/services/tradeline-exchange/resources/buyers-guide",
+  "seasoned-vs-new-tradelines": "/services/tradeline-exchange/resources/buyers-guide",
+  "tradeline-reporting-windows": "/services/tradeline-exchange/resources/faqs",
+  "credit-mix-strategy": "/services/tradeline-exchange/resources/knowledge",
+  "saving-for-a-big-purchase": "/services/tradeline-exchange/resources/knowledge",
+  "business-tradelines-guide": "/Blogs/business-credit-vs-personal-credit",
+  "the-architecture-behind-true-financial-freedom": "/Blogs/what-is-financial-freedom",
+  "operational-frameworks-how-to-safely-operate-private-entities":
+    "/Blogs/what-does-operate-private-mean",
+};
+
 const nextConfig: NextConfig = {
   // Allow explicit dev origins to avoid future cross-origin warnings for /_next/*
   allowedDevOrigins: ["localhost:3000", "127.0.0.1:3000"],
@@ -215,6 +230,31 @@ const nextConfig: NextConfig = {
         destination: "/services/course-cataloges/operate-private",
         permanent: true,
       },
+      // Old account and policy addresses Google still asks for.
+      {
+        source: "/signin",
+        destination: "https://creditor-academy.lmsathena.com/login",
+        permanent: true,
+      },
+      {
+        source: "/my-account",
+        destination: "/services/tradeline-exchange/my-account",
+        permanent: true,
+      },
+      {
+        source: "/delivery-terms",
+        destination: "/terms-and-conditions",
+        permanent: true,
+      },
+      // Journal addresses with no post behind them. Matching is case-insensitive,
+      // so "/blogs" covers "/Blogs". No destination here is itself a source.
+      ...Object.entries(RETIRED_JOURNAL_SLUGS).flatMap(([slug, destination]) =>
+        ["/blog", "/blogs"].map((base) => ({
+          source: `${base}/${slug}`,
+          destination,
+          permanent: true,
+        })),
+      ),
     ];
   },
   // Add headers for better caching and performance

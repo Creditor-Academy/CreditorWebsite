@@ -1,6 +1,5 @@
 // @ts-nocheck
 "use client";
-import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { useState } from "react";
@@ -1311,15 +1310,7 @@ export default function Resources() {
                       Read more
                       <ChevronRight className="w-4 h-4" />
                     </button>
-                  ) : (
-                    <Link
-                      href={post.link}
-                      className="inline-flex items-center gap-2 text-sky-700 font-semibold hover:gap-3 transition"
-                    >
-                      Read more
-                      <ChevronRight className="w-4 h-4" />
-                    </Link>
-                  )}
+                  ) : null /* no article written yet: a link here was a 404 */}
                   </div>
                 </motion.article>
               ))}

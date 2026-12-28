@@ -69,7 +69,7 @@ const posts = [
     category: "Tradelines",
     readTime: "5 min",
     views: "2.4K",
-    link: "/blog/tradelines-credit-score-boost",
+    link: "/services/tradeline-exchange/resources/what-is-tradeline",
   },
   {
     id: 2,
@@ -80,7 +80,7 @@ const posts = [
     category: "Tradelines",
     readTime: "7 min",
     views: "1.8K",
-    link: "/blog/tradeline-limits-comparison",
+    link: "/services/tradeline-exchange/resources/buyers-guide",
   },
   {
     id: 3,
@@ -91,7 +91,7 @@ const posts = [
     category: "Credit Basics",
     readTime: "6 min",
     views: "3.2K",
-    link: "/blog/tradeline-reporting-windows",
+    link: "/services/tradeline-exchange/resources/faqs",
   },
   {
     id: 4,
@@ -102,7 +102,7 @@ const posts = [
     category: "Score Repair",
     readTime: "8 min",
     views: "1.1K",
-    link: "/blog/seasoned-vs-new-tradelines",
+    link: "/services/tradeline-exchange/resources/buyers-guide",
   },
   {
     id: 5,
@@ -113,7 +113,7 @@ const posts = [
     category: "Credit Basics",
     readTime: "4 min",
     views: "4.1K",
-    link: "/blog/credit-mix-strategy",
+    link: "/services/tradeline-exchange/resources/knowledge",
   },
   {
     id: 6,
@@ -124,7 +124,7 @@ const posts = [
     category: "Business Credit",
     readTime: "9 min",
     views: "892",
-    link: "/blog/business-tradelines-guide",
+    link: "/Blogs/business-credit-vs-personal-credit",
   },
 ];
 

@@ -7,29 +7,34 @@ import Logoslider from "./Logoslider";
 import Slider from "react-infinite-logo-slider";
 import { useEffect, useState } from "react";
 
-function Pricing() {
-  interface PricingPlanItem {
-    planName: string;
-    tag?: string;
-    cancelPrice?: string;
-    planPrice: string;
-    planDescp?: string;
-    planIncludes?: string[];
-    link?: string;
-    coverImage?: string;
-  }
+interface PricingPlanItem {
+  planName?: string;
+  tag?: string;
+  cancelPrice?: string;
+  planPrice: string;
+  planDescp?: string;
+  planIncludes?: string[];
+  link?: string;
+  coverImage?: string;
+}
 
-  interface PartnerLogoItem { light: string; dark: string }
-  interface PricingPayload {
-    data?: PricingPlanItem[];
-    partnerLogo?: PartnerLogoItem[];
-  }
+interface PartnerLogoItem { light: string; dark: string }
+interface PricingPayload {
+  data?: PricingPlanItem[];
+  partnerLogo?: PartnerLogoItem[];
+}
 
-  const [pricingData, setPricingData] = useState<PricingPayload | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+// With initialData the cards are in the server's HTML, so search engines see
+// them. Without it the component loads them in the browser, as before.
+function Pricing({ initialData = null }: { initialData?: PricingPayload | null }) {
+  const [pricingData, setPricingData] = useState<PricingPayload | null>(initialData);
+  const [isLoading, setIsLoading] = useState<boolean>(!initialData);
+  const [mounted, setMounted] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    setMounted(true)
+    if (initialData) return
     const fetchData = async () => {
       try {
         const res = await fetch('/api/page-data')
@@ -43,7 +48,7 @@ function Pricing() {
       }
     }
     fetchData().finally(() => setIsLoading(false))
-  }, [])
+  }, [initialData])
 
   const defaultCoverImages = [
     "https://res.cloudinary.com/dlndnmuq1/image/upload/v1768883797/creditor-website-assets/images/pricing/Cover-1.jpg",
@@ -209,7 +214,7 @@ function Pricing() {
 
             <div className="flex flex-col gap-10">
               <p className="text-secondary dark:text-white text-center">More than 1200+ trusted Learners</p>
-              {(pricingData?.partnerLogo?.length ?? 0) > 0 ? (
+              {mounted && (pricingData?.partnerLogo?.length ?? 0) > 0 ? (
                 <Slider duration={20} pauseOnHover={true} blurBorders={false}>
                   {(pricingData?.partnerLogo ?? []).map((items: PartnerLogoItem, index: number) => (
                     <Logoslider key={`logo-${index}`} logo={items} />
