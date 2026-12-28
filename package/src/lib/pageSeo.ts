@@ -38,9 +38,9 @@ const PAGE_SEO: Record<string, PageSeoEntry> = {
     ],
   },
   "/about-us": {
-    title: "About Us: Our Mission & Instructor | Creditor Academy",
+    title: "About Creditor Academy & Founder PaulMichael Rowland",
     description:
-      "Meet Creditor Academy and founder PaulMichael Rowland. Our mission: make business trusts, asset protection and private wealth education accessible.",
+      "Creditor Academy was founded by PaulMichael Rowland. Explore our mission, values and education on business trusts and asset protection.",
     keywords: [
       "about creditor academy",
       "paulmichael rowland",
