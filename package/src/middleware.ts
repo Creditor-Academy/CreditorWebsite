@@ -19,13 +19,13 @@ const ADMIN_API_PREFIXES = [
     '/api/test-db',
     '/api/test-order',
 ]
-// Public POST stays open (the webinar form saves here); GET lists every registrant.
-const ADMIN_GET_ONLY_PREFIXES = ['/api/webx/recording-registrations']
+// Public POST stays open (the webinar form saves here); every other method needs admin auth.
+const PUBLIC_POST_PREFIXES = ['/api/webx/recording-registrations']
 
 function isAdminPath(pathname: string, method: string): boolean {
     const match = (p: string) => pathname === p || pathname.startsWith(p + '/')
     if (ADMIN_PAGE_PREFIXES.some(match) || ADMIN_API_PREFIXES.some(match)) return true
-    if (method === 'GET' && ADMIN_GET_ONLY_PREFIXES.some(match)) return true
+    if (method !== 'POST' && PUBLIC_POST_PREFIXES.some(match)) return true
     return false
 }
 
