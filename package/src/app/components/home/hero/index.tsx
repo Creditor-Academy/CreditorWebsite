@@ -106,12 +106,17 @@ const LuxuryParticles = () => {
   );
 };
 
+// Same number of rows as December 2026 and January 2027. It is drawn invisibly
+// until the visitor's own date is known, so the card doesn't grow after loading.
+const CALENDAR_PLACEHOLDER = getHolidayCalendarData(new Date(2027, 0, 1));
+
 // --- Main Hero Component ---
 const HeroSection = () => {
   const [showContactForm, setShowContactForm] = useState<boolean>(false);
   const [holidayActive, setHolidayActive] = useState<boolean>(() => isHolidayThemeEnabled());
   const [calendarData, setCalendarData] = useState<HolidayCalendarData | null>(null);
   const thanksgiving = isThanksgivingThemeEnabled();
+  const calendar = calendarData ?? CALENDAR_PLACEHOLDER;
 
   useEffect(() => {
     const now = new Date();
@@ -380,52 +385,55 @@ const HeroSection = () => {
                 </div>
 
                 {/* Mini Dynamic Calendar Visual */}
-                {calendarData && (
-                  <div className="shrink-0 w-44 min-[430px]:w-36 sm:w-40 self-center min-[430px]:self-auto rounded-xl overflow-hidden bg-[#fdf8ec] text-slate-800 shadow-xl border border-amber-200/90 rotate-2">
-                    <div className="bg-gradient-to-r from-[#b91c1c] to-[#991b1b] text-white text-[9px] font-bold tracking-widest uppercase text-center py-1.5">
-                      {calendarData.monthLabel}
-                    </div>
-                    <div className="px-1.5 pt-1.5 pb-0.5 grid grid-cols-7 gap-0.5 text-[7px] font-bold text-center text-red-700/80 uppercase">
-                      <span>Mo</span>
-                      <span>Tu</span>
-                      <span>We</span>
-                      <span>Th</span>
-                      <span>Fr</span>
-                      <span>Sa</span>
-                      <span>Su</span>
-                    </div>
-                    <div className="px-1.5 pb-2 grid grid-cols-7 gap-0.5 text-[8px] font-semibold text-center text-slate-700">
-                      {calendarData.leadingPrevDays.map((d, idx) => (
-                        <span key={`prev-${idx}`} className="text-slate-400">
-                          {d}
-                        </span>
-                      ))}
-                      {Array.from({ length: calendarData.daysInMonth }, (_, i) => i + 1).map((day) => (
-                        <span
-                          key={day}
-                          className={
-                            day === calendarData.specialDay
-                              ? `inline-flex items-center justify-center rounded-full bg-emerald-700 text-white font-bold shadow-xs ${
-                                  calendarData.highlightDay === calendarData.specialDay
-                                    ? "ring-2 ring-amber-300"
-                                    : ""
-                                }`
-                              : day === calendarData.highlightDay
-                              ? "inline-flex items-center justify-center rounded-sm bg-amber-300 text-slate-900 font-bold shadow-xs"
-                              : ""
-                          }
-                        >
-                          {day}
-                        </span>
-                      ))}
-                      {calendarData.trailingNextDays.map((d, idx) => (
-                        <span key={`next-${idx}`} className="text-slate-400">
-                          {d}
-                        </span>
-                      ))}
-                    </div>
+                <div
+                  aria-hidden={!calendarData}
+                  className={`shrink-0 w-44 min-[430px]:w-36 sm:w-40 self-center min-[430px]:self-auto rounded-xl overflow-hidden bg-[#fdf8ec] text-slate-800 shadow-xl border border-amber-200/90 rotate-2 ${
+                    calendarData ? "" : "invisible"
+                  }`}
+                >
+                  <div className="bg-gradient-to-r from-[#b91c1c] to-[#991b1b] text-white text-[9px] font-bold tracking-widest uppercase text-center py-1.5">
+                    {calendar.monthLabel}
                   </div>
-                )}
+                  <div className="px-1.5 pt-1.5 pb-0.5 grid grid-cols-7 gap-0.5 text-[7px] font-bold text-center text-red-700/80 uppercase">
+                    <span>Mo</span>
+                    <span>Tu</span>
+                    <span>We</span>
+                    <span>Th</span>
+                    <span>Fr</span>
+                    <span>Sa</span>
+                    <span>Su</span>
+                  </div>
+                  <div className="px-1.5 pb-2 grid grid-cols-7 gap-0.5 text-[8px] font-semibold text-center text-slate-700">
+                    {calendar.leadingPrevDays.map((d, idx) => (
+                      <span key={`prev-${idx}`} className="text-slate-400">
+                        {d}
+                      </span>
+                    ))}
+                    {Array.from({ length: calendar.daysInMonth }, (_, i) => i + 1).map((day) => (
+                      <span
+                        key={day}
+                        className={
+                          day === calendar.specialDay
+                            ? `inline-flex items-center justify-center rounded-full bg-emerald-700 text-white font-bold shadow-xs ${
+                                calendar.highlightDay === calendar.specialDay
+                                  ? "ring-2 ring-amber-300"
+                                  : ""
+                              }`
+                            : day === calendar.highlightDay
+                            ? "inline-flex items-center justify-center rounded-sm bg-amber-300 text-slate-900 font-bold shadow-xs"
+                            : ""
+                        }
+                      >
+                        {day}
+                      </span>
+                    ))}
+                    {calendar.trailingNextDays.map((d, idx) => (
+                      <span key={`next-${idx}`} className="text-slate-400">
+                        {d}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               {/* Glossy Red & Gold "BOOK A MEETING ->" CTA Button */}
