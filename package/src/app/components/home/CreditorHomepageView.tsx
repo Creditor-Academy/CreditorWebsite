@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import HeroSection from "./sections/HeroSection";
 import StatsBannerSection from "./sections/StatsBannerSection";
 import GrokBotsBannerSection from "./sections/GrokBotsBannerSection";
@@ -24,8 +24,18 @@ import {
 } from "@/app/components/theme/ChristmasDecor";
 import { isHolidayThemeEnabled } from "@/lib/themeConfig";
 
-export default function CreditorHomepageView() {
-  const holidayActive = isHolidayThemeEnabled();
+interface CreditorHomepageViewProps {
+  /** Decided on the server, so the first render in the browser matches its HTML. */
+  initialHolidayActive: boolean;
+}
+
+export default function CreditorHomepageView({ initialHolidayActive }: CreditorHomepageViewProps) {
+  const [holidayActive, setHolidayActive] = useState<boolean>(initialHolidayActive);
+
+  // The served page can be up to an hour old, so check the date again in the browser.
+  useEffect(() => {
+    setHolidayActive(isHolidayThemeEnabled());
+  }, []);
 
   return (
     <div className="relative w-full bg-white text-[#475569] font-sans antialiased overflow-x-clip">
@@ -35,7 +45,7 @@ export default function CreditorHomepageView() {
       <div className="relative w-full bg-[#020617]">
         {/* 1. Hero Section (Lifestyle Background + Free Webinar Class Card) */}
         {/* <HeroSection /> */}
-        <Hero />
+        <Hero holidayActive={holidayActive} />
 
         {/* 2. Key Academy Stats Counter Banner (Floating bridge over Hero & Grok Bots) */}
         {/* <StatsBannerSection /> */}

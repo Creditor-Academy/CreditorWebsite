@@ -2,6 +2,11 @@ import { Metadata } from "next";
 import { pageMetadata } from "@/lib/pageSeo";
 import CreditorHomepageView from "./components/home/CreditorHomepageView";
 import JsonLdScript from "./components/structured-data/JsonLdScript";
+import { isHolidayThemeEnabled } from "@/lib/themeConfig";
+
+// Rebuild this page at most once an hour, so the holiday theme leaves it on its end date
+// without a new release.
+export const revalidate = 3600;
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://creditoracademy.com";
 
@@ -68,7 +73,7 @@ export default function Home() {
     <>
       <JsonLdScript data={organizationLd} />
       <JsonLdScript data={websiteLd} />
-      <CreditorHomepageView />
+      <CreditorHomepageView initialHolidayActive={isHolidayThemeEnabled()} />
     </>
   );
 }
