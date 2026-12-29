@@ -31,7 +31,7 @@ export default function GrokBotsBannerSection() {
         {/* CTA Button */}
         <div className="mb-9">
           <a
-            href="#bots-showcase"
+            href="#grok-bots-row"
             className="inline-flex items-center justify-center px-8 py-3.5 rounded-xl font-bold text-base transition-all duration-200 shadow-md hover:shadow-lg active:scale-98 cursor-pointer"
             style={{
               backgroundColor: "#f2b632",
@@ -43,7 +43,10 @@ export default function GrokBotsBannerSection() {
         </div>
 
         {/* 10 Grok Bots Lined Up in a Single Row (Directly on section, matching Official-Grok-Bot-Characters-animated.html) */}
-        <div className="w-full min-h-[96px] flex items-end justify-center gap-2 sm:gap-3 md:gap-4 lg:gap-5 pt-4 pb-2 overflow-visible">
+        <div
+          id="grok-bots-row"
+          className="scroll-mt-32 w-full min-h-[96px] flex items-end justify-center gap-2 sm:gap-3 md:gap-4 lg:gap-5 pt-4 pb-2 overflow-visible"
+        >
           {GROK_BOTS.map((bot, idx) => (
             <div
               key={bot.id}

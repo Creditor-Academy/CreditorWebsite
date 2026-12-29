@@ -58,7 +58,13 @@ export default function ContactSection() {
                     <path d="M3 7l9 6 9-6" />
                   </svg>
                   <div>
-                    <b>Email</b>counselor@creditoracademy.com
+                    <b>Email</b>
+                    <a
+                      href="mailto:counselor@creditoracademy.com"
+                      className="underline-offset-4 hover:text-white hover:underline break-all"
+                    >
+                      counselor@creditoracademy.com
+                    </a>
                   </div>
                 </li>
                 <li>
@@ -72,7 +78,13 @@ export default function ContactSection() {
                     <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
                   </svg>
                   <div>
-                    <b>Phone</b>(425) 400-9246
+                    <b>Phone</b>
+                    <a
+                      href="tel:+14254009246"
+                      className="underline-offset-4 hover:text-white hover:underline"
+                    >
+                      (425) 400-9246
+                    </a>
                   </div>
                 </li>
                 <li>
