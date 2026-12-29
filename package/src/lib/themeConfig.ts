@@ -6,6 +6,9 @@ export function isThanksgivingThemeEnabled(): boolean {
   return false;
 }
 
+/** End of 31 December 2026 in Seattle, where the academy is based. */
+export const DEFAULT_HOLIDAY_THEME_EXPIRES_AT = "2027-01-01T00:00:00-08:00";
+
 export interface HolidayThemeConfig {
   enabled: boolean;
   expiresAt: string | null;
@@ -14,8 +17,9 @@ export interface HolidayThemeConfig {
 export function getHolidayThemeConfig(): HolidayThemeConfig {
   const rawEnabled = process.env.NEXT_PUBLIC_HOLIDAY_THEME_ENABLED;
   const enabled = rawEnabled === undefined ? true : rawEnabled.trim().toLowerCase() === "true";
-  const rawExpires = process.env.NEXT_PUBLIC_HOLIDAY_THEME_EXPIRES_AT?.trim() || null;
-  return { enabled, expiresAt: rawExpires };
+  const expiresAt =
+    process.env.NEXT_PUBLIC_HOLIDAY_THEME_EXPIRES_AT?.trim() || DEFAULT_HOLIDAY_THEME_EXPIRES_AT;
+  return { enabled, expiresAt };
 }
 
 export function isHolidayThemeEnabled(

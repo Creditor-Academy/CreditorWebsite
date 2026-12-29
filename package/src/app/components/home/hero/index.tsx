@@ -7,7 +7,6 @@ import Link from "next/link";
 import HeroContactOverlay from "./ContactOverlay";
 import {
   isThanksgivingThemeEnabled,
-  isHolidayThemeEnabled,
   getHolidayCalendarData,
   HolidayCalendarData,
 } from "@/lib/themeConfig";
@@ -111,23 +110,15 @@ const LuxuryParticles = () => {
 const CALENDAR_PLACEHOLDER = getHolidayCalendarData(new Date(2027, 0, 1));
 
 // --- Main Hero Component ---
-const HeroSection = () => {
+const HeroSection = ({ holidayActive }: { holidayActive: boolean }) => {
   const [showContactForm, setShowContactForm] = useState<boolean>(false);
-  const [holidayActive, setHolidayActive] = useState<boolean>(() => isHolidayThemeEnabled());
   const [calendarData, setCalendarData] = useState<HolidayCalendarData | null>(null);
   const thanksgiving = isThanksgivingThemeEnabled();
   const calendar = calendarData ?? CALENDAR_PLACEHOLDER;
 
   useEffect(() => {
-    const now = new Date();
-    const active = isHolidayThemeEnabled(now);
-    setHolidayActive(active);
-    if (active) {
-      setCalendarData(getHolidayCalendarData(now));
-    } else {
-      setCalendarData(null);
-    }
-  }, []);
+    setCalendarData(holidayActive ? getHolidayCalendarData(new Date()) : null);
+  }, [holidayActive]);
 
   const heroContent = {
     eyebrow: "Creditor Academy Masterclass",
