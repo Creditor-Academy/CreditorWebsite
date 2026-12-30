@@ -1,5 +1,46 @@
 import type { NextConfig } from "next";
 
+/** Browsers revalidate; a CDN may store the HTML for an hour and serve stale for a day. */
+const PUBLIC_HTML_CACHE_CONTROL =
+  "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400";
+
+function cacheableHtml(source: string) {
+  return {
+    source,
+    headers: [
+      {
+        key: "Cache-Control",
+        value: PUBLIC_HTML_CACHE_CONTROL,
+      },
+    ],
+  };
+}
+
+/**
+ * Static marketing HTML only. /services/:path* is narrowed so it does not
+ * cover /services/tradeline-exchange/checkout/[id] (dynamic) or
+ * /services/tradeline-exchange/my-account (reads the email query).
+ */
+const CACHEABLE_HTML_SOURCES = [
+  "/",
+  "/Blogs",
+  "/Blogs/:slug",
+  "/about-us",
+  "/contact-us",
+  "/services",
+  "/services/:path((?!tradeline-exchange/checkout/|tradeline-exchange/my-account$).*)",
+  "/masterclass-membership",
+  "/membership",
+  "/master-class",
+  "/bootcamp",
+  "/become-private/:path*",
+  "/operate-private/:path*",
+  "/financial-freedom/:path*",
+  "/privacy-policy",
+  "/terms-and-conditions",
+  "/return-refund",
+];
+
 const nextConfig: NextConfig = {
   // Allow explicit dev origins to avoid future cross-origin warnings for /_next/*
   allowedDevOrigins: ["localhost:3000", "127.0.0.1:3000"],
@@ -250,6 +291,7 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      ...CACHEABLE_HTML_SOURCES.map(cacheableHtml),
     ];
   },
   env: {

@@ -20,6 +20,7 @@ const RegPopup = dynamic(() => import("../components/reg_popup"), {
 
 import FloatingMiniChatbot from "../components/chatbot/FloatingMiniChatbot";
 import { isThanksgivingThemeEnabled } from "@/lib/themeConfig";
+import { isKnownStaticPath } from "@/lib/known-static-paths";
 // import ThanksgivingLeaves from "../components/theme/ThanksgivingLeaves";
 // import { ThanksgivingTopStrip } from "../components/theme/ThanksgivingBanner";
 
@@ -51,7 +52,8 @@ export function ClientLayoutShell({ children }: PropsWithChildren) {
   const [hasShownModal, setHasShownModal] = useState(true); // Default to true, will be set by useEffect
 
   useEffect(() => {
-    if (pathname === "/") {
+    let cancelled = false;
+    if (isKnownStaticPath(pathname)) {
       setIs404(false);
       return;
     }
@@ -62,11 +64,14 @@ export function ClientLayoutShell({ children }: PropsWithChildren) {
     (async () => {
       try {
         const res = await fetch(pathname, { method: "HEAD" });
-        setIs404(res.status === 404);
+        if (!cancelled) setIs404(res.status === 404);
       } catch {
-        setIs404(false);
+        if (!cancelled) setIs404(false);
       }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [pathname]);
 
   // Check if modal has been shown in this session

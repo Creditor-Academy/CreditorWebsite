@@ -1,41 +1,35 @@
-import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
-import { getToken } from 'next-auth/jwt'
-import { canonicalBlogPath } from '@/lib/canonical-blog-path'
-
-const APEX_ORIGIN = 'https://creditoracademy.com'
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { getToken } from "next-auth/jwt";
+import { resolveMiddlewareAction, shouldReadAuthToken } from "@/lib/middleware-gate";
 
 export async function middleware(request: NextRequest) {
-    const url = request.nextUrl
-    const canonical = canonicalBlogPath(url.pathname)
+  const url = request.nextUrl;
+  // Decode the JWT only for /signup and /forgot-password. Blog aliases and
+  // every other matched path skip getToken.
+  const hasToken = shouldReadAuthToken(url.pathname)
+    ? Boolean(await getToken({ req: request }))
+    : false;
+  const action = resolveMiddlewareAction(url.pathname, url.search, hasToken);
 
-    // Permanent, case-sensitive alias → /Blogs. Always an absolute https URL so
-    // the Location stays on the public apex behind nginx (proxy may be http).
-    if (canonical) {
-        return NextResponse.redirect(new URL(canonical + url.search, APEX_ORIGIN), 301)
-    }
+  if (action.type === "blog") {
+    return NextResponse.redirect(action.location, action.status);
+  }
 
-    const token = await getToken({ req: request })
+  if (action.type === "auth") {
+    return NextResponse.redirect(new URL(action.pathname, request.url));
+  }
 
-    if (token &&
-        (
-            url.pathname.startsWith('/signup') ||
-            url.pathname.startsWith('/forgot-password') 
-    )) {
-        return NextResponse.redirect(new URL('/', request.url))
-    }
-
-    return NextResponse.next()  // Allow request to proceed
+  return NextResponse.next();
 }
 
 export const config = {
-    matcher: [
-        '/signup',
-        '/forgot-password',
-        '/',
-        '/blog',
-        '/blog/:path*',
-        '/blogs',
-        '/blogs/:path*',
-    ],
+  matcher: [
+    "/signup",
+    "/forgot-password",
+    "/blog",
+    "/blog/:path*",
+    "/blogs",
+    "/blogs/:path*",
+  ],
 };
