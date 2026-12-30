@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { pageMetadata } from "@/lib/pageSeo";
+import { pricingData } from "@/lib/servicesData";
 import { Suspense } from "react";
 import dynamic from "next/dynamic";
 
@@ -23,7 +24,7 @@ export default function Page() {
                     desc="Ready to <span>start something</span> great? Reach out  we'd love to hear from you." />
             </Suspense>
             <Suspense fallback={<div className="min-h-[400px]" />}>
-                <Services />
+                <Services initialData={pricingData} />
             </Suspense>
         </main>
     );

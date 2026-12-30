@@ -73,7 +73,7 @@ export default function Header() {
     localStorage.removeItem("user");
     signOut();
     setUser(null);
-    router.push("/services_page/tradeline-exchange");
+    router.push("/services/tradeline-exchange");
   };
 
   // Sleek, reduced font-weight per user request (font-medium instead of bold/thick)
