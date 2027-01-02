@@ -1,27 +1,43 @@
 "use client";
 
 import React from "react";
+import { useInView } from "react-intersection-observer";
 // Previous imports preserved for commented section below:
 // import MasterclassPreview from "@/app/components/masterclass/preview";
 // import Image from "next/image";
 // import Link from "next/link";
 // import { CheckCircle2, Play } from "lucide-react";
 
+const INTRO_VIDEO_URL = "https://drive.google.com/file/d/1ATSSVZJ9zTAXFhSgQfFN5AzJud_STVXo/preview?usp=sharing";
+
 export default function InstructorSection() {
+  // The Google Drive player brings about 3 MB of its own scripts, styles and
+  // pictures. loading="lazy" still fetches it during the first load, because
+  // browsers start lazy frames long before they are on screen, so the frame is
+  // only added when the visitor scrolls close to it.
+  const { ref: videoRef, inView: videoIsNear } = useInView({
+    triggerOnce: true,
+    rootMargin: "300px 0px",
+  });
+
   return (
     <div id="about" className="relative w-full">
       {/* Masterclass Video Only (copied from /masterclass-membership without modifying MasterclassPreview) */}
       <section className="w-full py-12 sm:py-16 bg-white dark:bg-slate-900">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
-          <div className="w-full aspect-video rounded-xl sm:rounded-2xl overflow-hidden shadow-xl border border-slate-200/40 dark:border-slate-800/60">
-            <iframe
-              className="w-full h-full"
-              src="https://drive.google.com/file/d/1ATSSVZJ9zTAXFhSgQfFN5AzJud_STVXo/preview?usp=sharing"
-              title="Intro Video"
-              loading="lazy"
-              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            ></iframe>
+          <div
+            ref={videoRef}
+            className="w-full aspect-video rounded-xl sm:rounded-2xl overflow-hidden shadow-xl border border-slate-200/40 dark:border-slate-800/60 bg-slate-100 dark:bg-slate-800"
+          >
+            {videoIsNear && (
+              <iframe
+                className="w-full h-full"
+                src={INTRO_VIDEO_URL}
+                title="Intro Video"
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              ></iframe>
+            )}
           </div>
         </div>
       </section>

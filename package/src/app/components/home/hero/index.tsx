@@ -182,61 +182,40 @@ const HeroSection = ({ holidayActive }: { holidayActive: boolean }) => {
       <div className="relative z-20 w-full max-w-7xl mx-auto px-5 sm:px-10 lg:px-12 xl:px-16 pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-18 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 lg:gap-8 xl:gap-12">
         <div className="max-w-2xl text-left flex flex-col items-start backdrop-blur-[2px] lg:backdrop-blur-none p-4 lg:p-0 rounded-2xl">
           {/* Premium Eyebrow Flag */}
-          <motion.div
-            initial={{ opacity: 0, y: -15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className={`inline-flex items-center gap-3 text-[8px] sm:text-[10px] uppercase tracking-[0.4em] ${thanksgiving ? "text-[#E8B85C]" : "text-sky-400"} font-bold mb-4`}
+          <div
+            className={`hero-rise-down inline-flex items-center gap-3 text-[8px] sm:text-[10px] uppercase tracking-[0.4em] ${thanksgiving ? "text-[#E8B85C]" : "text-sky-400"} font-bold mb-4`}
           >
             <span className={`w-6 h-px bg-linear-to-r ${thanksgiving ? "from-[#E8B85C]" : "from-sky-400"} to-transparent`} />
             <span className={`bg-linear-to-r ${thanksgiving ? "from-[#E8B85C] via-[#FFF7E9] to-white" : "from-sky-400 via-sky-200 to-white"} bg-clip-text text-transparent`}>
               {heroContent.eyebrow}
             </span>
-          </motion.div>
+          </div>
 
           {/* Heading Architectural Complex */}
           <h1 className="font-serif tracking-tight leading-[1.08] text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white w-full">
             {/* Heading 1: Become Private */}
-            <motion.span
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.8,
-                delay: 0.1,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="block tracking-tight drop-shadow-md text-slate-50"
+            <span
+              style={{ animationDelay: "0.1s" }}
+              className="hero-rise block tracking-tight drop-shadow-md text-slate-50"
             >
               {heroContent.title}
-            </motion.span>
+            </span>
 
             {/* Heading 2: Operate Private */}
-            <motion.span
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.8,
-                delay: 0.22,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className={`block text-transparent bg-clip-text bg-linear-to-r ${thanksgiving ? "from-[#E8B85C] via-[#FFF7E9] to-[#D99438]" : "from-sky-400 via-sky-100 to-slate-200"} font-light italic mt-1`}
+            <span
+              style={{ animationDelay: "0.22s" }}
+              className={`hero-rise block text-transparent bg-clip-text bg-linear-to-r ${thanksgiving ? "from-[#E8B85C] via-[#FFF7E9] to-[#D99438]" : "from-sky-400 via-sky-100 to-slate-200"} font-light italic mt-1`}
             >
               {heroContent.titleAccent}
-            </motion.span>
+            </span>
 
             {/* Heading 3: Financial Freedom */}
-            <motion.span
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.8,
-                delay: 0.34,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className={`block text-transparent bg-clip-text bg-linear-to-r ${thanksgiving ? "from-[#FFF7E9] via-[#F0E5D5] to-[#E8B85C]" : "from-white via-slate-200 to-sky-300"} font-light pb-2 mt-1 tracking-tight text-xl sm:text-2xl lg:text-5xl italic`}
+            <span
+              style={{ animationDelay: "0.34s" }}
+              className={`hero-rise block text-transparent bg-clip-text bg-linear-to-r ${thanksgiving ? "from-[#FFF7E9] via-[#F0E5D5] to-[#E8B85C]" : "from-white via-slate-200 to-sky-300"} font-light pb-2 mt-1 tracking-tight text-xl sm:text-2xl lg:text-5xl italic`}
             >
               {heroContent.titleFreedom}
-            </motion.span>
+            </span>
 
             {/* Micro Separation Rule */}
             <motion.div
@@ -247,36 +226,26 @@ const HeroSection = ({ holidayActive }: { holidayActive: boolean }) => {
             />
 
             {/* Sub-Headline Label */}
-            <motion.span
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.8,
-                delay: 0.55,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className={`block text-sm sm:text-lg lg:text-xl font-sans font-medium tracking-[0.12em] ${thanksgiving ? "text-[#E8B85C]/95" : "text-sky-300/90"} uppercase`}
+            <span
+              style={{ animationDelay: "0.55s" }}
+              className={`hero-rise block text-sm sm:text-lg lg:text-xl font-sans font-medium tracking-[0.12em] ${thanksgiving ? "text-[#E8B85C]/95" : "text-sky-300/90"} uppercase`}
             >
               {heroContent.subTitle}
-            </motion.span>
+            </span>
           </h1>
 
           {/* Context Body Copy */}
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 0.7 }}
-            className="mt-6 mb-9 text-xs sm:text-sm text-slate-300 leading-relaxed tracking-wide font-light max-w-lg"
+          <p
+            style={{ animationDelay: "0.7s" }}
+            className="hero-rise mt-6 mb-9 text-xs sm:text-sm text-slate-300 leading-relaxed tracking-wide font-light max-w-lg"
           >
             {heroContent.description}
-          </motion.p>
+          </p>
 
           {/* High-Fidelity Call To Action Interfaces */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col sm:flex-row items-stretch sm:items-center justify-start gap-4 w-full sm:w-auto"
+          <div
+            style={{ animationDelay: "0.8s" }}
+            className="hero-rise flex flex-col sm:flex-row items-stretch sm:items-center justify-start gap-4 w-full sm:w-auto"
           >
             {/* Primary Action Button */}
             <Link
@@ -314,7 +283,7 @@ const HeroSection = ({ holidayActive }: { holidayActive: boolean }) => {
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-white shadow-[0_0_8px_rgba(255,255,255,0.9)]" />
               </span>
             </Link>
-          </motion.div>
+          </div>
         </div>
 
         {/* RIGHT SIDE: Christmas / Holiday Season "Let's Connect" Card (when holiday theme active) */}
