@@ -315,6 +315,42 @@ html {
   }
 }
 
+/* Home hero text entrance. It only moves the text and never hides it: text that
+   starts at opacity 0 and waits for the scripts is not painted until they have
+   run, which made the largest text on the page appear seconds late on phones. */
+@keyframes hero-rise {
+  from {
+    transform: translateY(30px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes hero-rise-down {
+  from {
+    transform: translateY(-15px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.hero-rise {
+  animation: hero-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-rise-down {
+  animation: hero-rise-down 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise,
+  .hero-rise-down {
+    animation: none;
+  }
+}
+
 /* =========================================================
    Creditor Academy Homepage Layout & Grok Theme
    ========================================================= */
